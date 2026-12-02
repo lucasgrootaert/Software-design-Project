@@ -4,14 +4,11 @@ import be.uantwerpen.sd.project.model.Trip;
 
 public class HolidayDirector {
 
-    private TripBuilder builder;
 
-    public void setBuilder(TripBuilder builder) {
-        // TODO
-    }
-
-    public Trip construct() {
-        // TODO
-        return null;
+    public Trip construct(TripBuilder builder) {
+        builder.buildDestination();
+        builder.buildAccommodation();
+        builder.buildActivities();
+        return builder.build();
     }
 }
