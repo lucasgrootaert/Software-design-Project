@@ -10,13 +10,12 @@ public abstract class ExtraDecorator implements ItineraryItem {
 
     @Override
     public double getPrice() {
-        // TODO
-        return 0;
+        return null;
     }
 
     @Override
     public String getDescription() {
-        // TODO
-        return null;
+        return null ;
     }
+
 }

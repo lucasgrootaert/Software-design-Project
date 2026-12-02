@@ -15,13 +15,11 @@ public class BasicItem implements ItineraryItem {
 
     @Override
     public double getPrice() {
-        // TODO
-        return 0;
+        return price;
     }
 
     @Override
     public String getDescription() {
-        // TODO
-        return null;
+        return description;
     }
 }

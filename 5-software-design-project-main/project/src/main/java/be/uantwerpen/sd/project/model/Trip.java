@@ -20,22 +20,30 @@ public class Trip {
 
     public void addItem(ItineraryItem item) {
         // TODO
+        items.add(item);
     }
 
     public void removeItem(ItineraryItem item) {
         // TODO
+        items.remove(item);
     }
 
     public List<ItineraryItem> getItemsForDay(LocalDate date) {
         // TODO
-        return null;
+        if (startDate.isBefore(date)) {
+            return null;
+        } else {
+            return items;
+        }
     }
 
     public void addObserver(TripObserver o) {
         // TODO
+        observers.add(o);
     }
 
     private void notifyObservers() {
         // TODO
+        observers.forEach(o -> o.update(this));
     }
 }

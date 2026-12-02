@@ -8,7 +8,6 @@ public class InsuranceExtra extends ExtraDecorator {
 
     @Override
     public double getPrice() {
-        // TODO
-        return 0;
+        return 15;
     }
 }

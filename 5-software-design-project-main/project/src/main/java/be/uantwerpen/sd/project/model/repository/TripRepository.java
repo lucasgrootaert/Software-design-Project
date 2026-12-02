@@ -4,30 +4,32 @@ import be.uantwerpen.sd.project.model.Traveller;
 import be.uantwerpen.sd.project.model.Trip;
 
 import java.util.List;
+import java.util.ArrayList;
 
 public class TripRepository {
-
     private static TripRepository instance;
 
-    private List<Trip> trips;
-    private List<Traveller> travellers;
+    private List<Trip> trips = new ArrayList<>();
+    private List<Traveller> travellers = new ArrayList<>();
 
-    private TripRepository() {
-        // TODO
-    }
+    private TripRepository() {}
 
     public static synchronized TripRepository getInstance() {
-        // TODO
-        return null;
+        if (instance == null) {
+            synchronized (TripRepository.class) {
+                if (instance == null) {
+                    instance = new TripRepository();
+                }
+            }
+        }
+        return instance;
     }
 
     public List<Trip> getTrips() {
-        // TODO
-        return null;
+        return List.copyOf(trips);
     }
 
     public List<Traveller> getTravellers() {
-        // TODO
-        return null;
+        return List.copyOf(travellers);
     }
 }
