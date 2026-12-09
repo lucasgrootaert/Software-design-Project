@@ -13,6 +13,25 @@ public class BasicItem implements ItineraryItem {
     private String description;
     private double price;
 
+    public BasicItem(String title, LocalDateTime dateTime, ItemType type, String location, String description, double price){
+        this.title = title;
+        this.dateTime = dateTime;
+        this.type = type;
+        this.location = location;
+        this.description = description;
+        this.price = price;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+    public ItemType getType() {
+        return type;
+    }
+    public String getLocation() {
+        return location;
+    }
+
     @Override
     public double getPrice() {
         return price;
@@ -21,5 +40,10 @@ public class BasicItem implements ItineraryItem {
     @Override
     public String getDescription() {
         return description;
+    }
+
+    @Override
+    public LocalDateTime getDateTime() {
+        return dateTime;
     }
 }

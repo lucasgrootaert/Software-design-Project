@@ -1,5 +1,7 @@
 package be.uantwerpen.sd.project.model.itinerary;
 
+import java.time.LocalDateTime;
+
 public abstract class ExtraDecorator implements ItineraryItem {
 
     protected ItineraryItem item;
@@ -18,5 +20,10 @@ public abstract class ExtraDecorator implements ItineraryItem {
     @Override
     public String getDescription() {
         return item.getDescription() ;
+    }
+
+    @Override
+    public LocalDateTime getDateTime() {
+        return item.getDateTime();
     }
 }

@@ -1,6 +1,6 @@
 package be.uantwerpen.sd.project.model.itinerary;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
 public interface ItineraryItem {
 
@@ -8,5 +8,5 @@ public interface ItineraryItem {
 
     String getDescription();
 
-    OffsetDateTime getDateTime();
+    LocalDateTime getDateTime();
 }
