@@ -6,7 +6,12 @@ public class PerPersonStrategy implements PricingStrategy {
 
     @Override
     public double calculate(Trip trip) {
-        // TODO
-        return 0;
+        SumStrategy sumStrategy = new SumStrategy();
+        double totalprice = sumStrategy.calculate(trip);
+        int numberOfTravellers = trip.getTravellers().size();
+        if (numberOfTravellers == 0) {
+            return totalprice;
+        }
+        return totalprice / numberOfTravellers;
     }
 }

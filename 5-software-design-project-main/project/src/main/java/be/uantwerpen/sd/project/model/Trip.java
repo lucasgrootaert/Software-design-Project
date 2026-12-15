@@ -42,15 +42,18 @@ public class Trip {
     public LocalDate getEndDate() {
         return endDate;
     }
+
     public String getDescription() {
         return description;
     }
     public List<Traveller> getTravellers() {
-        return travellers;
+        return List.copyOf(this.travellers);
     }
+
     public List<ItineraryItem> getItems() {
-        return items;
+        return List.copyOf(items);
     }
+
     public List<TripObserver> getObservers() {
         return observers;
     }
@@ -73,11 +76,14 @@ public class Trip {
     public void setDescription(String description) {
         this.description = description;
     }
+
     public void setTravellers(List<Traveller> travellers) {
-        this.travellers = travellers;
+        this.travellers = new ArrayList<>(travellers);
+        this.notifyObservers();
     }
     public void setItems(List<ItineraryItem> items) {
-        this.items = items;
+        this.items = new ArrayList<>(items);
+        this.notifyObservers();
     }
     public void setObservers(List<TripObserver> observers) {
         this.observers = observers;
@@ -89,11 +95,23 @@ public class Trip {
 
     public void addItem(ItineraryItem item) {
         items.add(item);
-    }
+        this.notifyObservers();
+    } // ook verwittigen van observers!
 
     public void removeItem(ItineraryItem item) {
         items.remove(item);
+        this.notifyObservers();
+    }// ook verwittigen van observers
+
+    public void addTraveller(Traveller traveller) {
+        travellers.add(traveller);
+        this.notifyObservers();
     }
+    public void removeTraveller(Traveller traveller) {
+        travellers.remove(traveller);
+        this.notifyObservers();
+    }
+
 
     public List<ItineraryItem> getItemsForDay(LocalDate date) {
         if (date.isBefore(startDate) || date.isAfter(endDate)) {
@@ -104,9 +122,11 @@ public class Trip {
 
     public void addObserver(TripObserver o) {
         observers.add(o);
+        o.update(this);
     }
 
     private void notifyObservers() {
         observers.forEach(o -> o.update(this));
     }
 }
+

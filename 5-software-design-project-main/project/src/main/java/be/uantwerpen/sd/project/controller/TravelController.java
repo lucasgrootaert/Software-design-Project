@@ -16,6 +16,11 @@ public class TravelController {
     private TripRepository repository;
     private HolidayDirector director;
 
+    public TravelController() {
+        this.repository = TripRepository.getInstance();
+        this.director = new HolidayDirector();
+    }
+
     // ---------- Trips ---------- ballalalalalallalala
 
     public Trip createTrip(String title, String destination, LocalDate startDate, LocalDate endDate, String description) {

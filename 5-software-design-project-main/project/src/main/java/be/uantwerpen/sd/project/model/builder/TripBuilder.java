@@ -16,7 +16,9 @@ public abstract class TripBuilder {
     public abstract void buildActivities();
 
     public Trip build(){
-        return trip;
+        Trip result = trip;
+        trip = new Trip(); // na elke build een nieuwe Trip klaarzetten
+        return result;
     }
 
 }

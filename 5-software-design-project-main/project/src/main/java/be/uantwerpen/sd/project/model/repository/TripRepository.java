@@ -14,6 +14,19 @@ public class TripRepository {
 
     private TripRepository() {}
 
+    public void addTrip(Trip trip) {
+        this.trips.add(trip);
+    }
+    public void addTraveller(Traveller traveller) {
+        this.travellers.add(traveller);
+    }
+    public void removeTrip(Trip trip) {
+        this.trips.remove(trip);
+    }
+    public void removeTraveller(Traveller traveller) {
+        this.travellers.remove(traveller);
+    }
+
     public static synchronized TripRepository getInstance() {
         if (instance == null) {
             synchronized (TripRepository.class) {
