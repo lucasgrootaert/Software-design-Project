@@ -14,7 +14,7 @@ public class LuxuryVacationBuilder extends TripBuilder {
         trip.setDestination("Dubaï");
         trip.setStartDate(start);
         trip.setEndDate(start.plusDays(14));
-        trip.setDescription("A luxury week in Dubaï");
+        trip.setDescription("A luxury 2 week in Dubaï");
     }
 
     @Override
@@ -23,19 +23,19 @@ public class LuxuryVacationBuilder extends TripBuilder {
                 "5 star hotel",
                 trip.getStartDate().atTime(15, 0),
                 ItemType.ACCOMMODATION,
-                "Malvarrosa Beach",
-                "14 nights in a hotel near the Burj Khalifa ",
+                "Downtown Dubai",
+                "14 nights in a hotel near the Burj Khalifa",
                 9000.0));
     }
 
     @Override
     public void buildActivities() {
         trip.addItem(new BasicItem(
-                "Cammel trip",
+                "Camel trip",
                 trip.getStartDate().plusDays(1).atTime(9, 0),
                 ItemType.ACTIVITY,
                 "Dubaï desert",
-                "Luxury Trip to the Dessert",
+                "Luxury Trip to the Desert",
                 150.0));
     }
 }

@@ -7,12 +7,31 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class TripRepository {
-    private static TripRepository instance;
+    private static volatile TripRepository instance;
 
     private List<Trip> trips = new ArrayList<>();
     private List<Traveller> travellers = new ArrayList<>();
 
     private TripRepository() {}
+
+    public static TripRepository getInstance() {
+        if (instance == null) {
+            synchronized (TripRepository.class) {
+                if (instance == null) {
+                    instance = new TripRepository();
+                }
+            }
+        }
+        return instance;
+    }
+
+
+    public List<Trip> getTrips() {
+        return List.copyOf(trips);
+    }
+    public List<Traveller> getTravellers() {
+        return List.copyOf(travellers);
+    }
 
     public void addTrip(Trip trip) {
         this.trips.add(trip);
@@ -25,24 +44,5 @@ public class TripRepository {
     }
     public void removeTraveller(Traveller traveller) {
         this.travellers.remove(traveller);
-    }
-
-    public static synchronized TripRepository getInstance() {
-        if (instance == null) {
-            synchronized (TripRepository.class) {
-                if (instance == null) {
-                    instance = new TripRepository();
-                }
-            }
-        }
-        return instance;
-    }
-
-    public List<Trip> getTrips() {
-        return List.copyOf(trips);
-    }
-
-    public List<Traveller> getTravellers() {
-        return List.copyOf(travellers);
     }
 }

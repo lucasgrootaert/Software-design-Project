@@ -1,5 +1,7 @@
 package be.uantwerpen.sd.project.model.itinerary;
 
+import be.uantwerpen.sd.project.model.ItemType;
+
 import java.time.LocalDateTime;
 
 public interface ItineraryItem {
@@ -9,4 +11,11 @@ public interface ItineraryItem {
     String getDescription();
 
     LocalDateTime getDateTime();
+
+    String getTitle();
+
+    String getLocation();
+
+    ItemType getType();
+
 }

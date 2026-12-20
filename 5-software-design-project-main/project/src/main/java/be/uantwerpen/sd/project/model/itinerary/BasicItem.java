@@ -22,16 +22,18 @@ public class BasicItem implements ItineraryItem {
         this.price = price;
     }
 
+    @Override
     public String getTitle() {
         return title;
     }
+    @Override
     public ItemType getType() {
         return type;
     }
+    @Override
     public String getLocation() {
         return location;
     }
-
     @Override
     public double getPrice() {
         return price;
@@ -41,6 +43,7 @@ public class BasicItem implements ItineraryItem {
     public String getDescription() {
         return description;
     }
+
 
     @Override
     public LocalDateTime getDateTime() {

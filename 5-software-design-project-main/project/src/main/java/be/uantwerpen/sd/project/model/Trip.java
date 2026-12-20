@@ -5,6 +5,7 @@ import be.uantwerpen.sd.project.model.observer.TripObserver;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class Trip {
@@ -23,6 +24,7 @@ public class Trip {
         this.travellers = new ArrayList<Traveller>();
         this.observers = new ArrayList<>();
         this.title = "";
+        this.destination = "";
         this.startDate = LocalDate.now();
         this.endDate = LocalDate.now();
         this.description = "";
@@ -55,7 +57,7 @@ public class Trip {
     }
 
     public List<TripObserver> getObservers() {
-        return observers;
+        return List.copyOf(observers);
     }
     public double getTotalPrice() {
         return totalPrice;
@@ -86,7 +88,8 @@ public class Trip {
         this.notifyObservers();
     }
     public void setObservers(List<TripObserver> observers) {
-        this.observers = observers;
+        this.observers = new ArrayList<>(observers);
+        this.notifyObservers();
     }
     public void setTotalPrice(double totalPrice) {
         this.totalPrice = totalPrice;
@@ -103,6 +106,15 @@ public class Trip {
         this.notifyObservers();
     }// ook verwittigen van observers
 
+    public void replaceItem(ItineraryItem oldItem, ItineraryItem newItem) {
+        int index = items.indexOf(oldItem);
+        if (index < 0) {
+            throw new IllegalArgumentException("Item not found in trip");
+        }
+        items.set(index, newItem);
+        this.notifyObservers();
+    }
+
     public void addTraveller(Traveller traveller) {
         travellers.add(traveller);
         this.notifyObservers();
@@ -117,7 +129,7 @@ public class Trip {
         if (date.isBefore(startDate) || date.isAfter(endDate)) {
             return new ArrayList<>();
         }
-        return items.stream().filter(i -> i.getDateTime().toLocalDate().equals(date)).toList();
+        return items.stream().filter(i -> i.getDateTime().toLocalDate().equals(date)).sorted(Comparator.comparing(ItineraryItem::getDateTime)).toList();
     }
 
     public void addObserver(TripObserver o) {

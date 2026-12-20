@@ -35,6 +35,7 @@ public class TravelController {
 
     // de gebruiker zal zelf alles in bij deze methode (via een formulier)
     public Trip createTrip(String title, String destination, LocalDate startDate, LocalDate endDate, String description) {
+        validateTrip(title, startDate, endDate);
         Trip trip = new Trip();
         trip.setTitle(title);
         trip.setDestination(destination);
@@ -43,6 +44,34 @@ public class TravelController {
         trip.setDescription(description);
         registerTrip(trip,new SumStrategy());
         return trip;
+    }
+    public void editTrip(Trip trip, String title, String destination, LocalDate startDate, LocalDate endDate, String description) {
+        validateTrip(title, startDate, endDate);
+        trip.setTitle(title);
+        trip.setDestination(destination);
+        trip.setStartDate(startDate);
+        trip.setEndDate(endDate);
+        trip.setDescription(description);
+    }
+
+    private void validateTrip(String title, LocalDate startDate, LocalDate endDate){
+        if (title == null || title.isBlank()){
+            throw new IllegalArgumentException("Invalid trip title");
+        }
+        if (startDate == null){
+            throw new IllegalArgumentException("Invalid trip start date");
+        }
+        if (endDate == null){
+            throw new IllegalArgumentException("Invalid trip end date");
+        }
+        if (endDate.isBefore(startDate)){
+            throw new IllegalArgumentException("End date cannot be before start date");
+        }
+    }
+
+    public void deleteTrip(Trip trip) {
+        calculators.remove(trip);
+        repository.removeTrip(trip);
     }
 
     private void registerTrip(Trip trip, PricingStrategy pricingStrategy) {// hulpfunctie
@@ -60,33 +89,25 @@ public class TravelController {
     }
 
     public void changePricingStrategy(Trip trip,PricingStrategy pricingStrategy) {
+        if (calculators.get(trip) == null){
+            throw new IllegalArgumentException("Trip is not registered");
+        }
         PriceCalculator currentCalculator = calculators.get(trip);
         currentCalculator.setStrategy(pricingStrategy);
         currentCalculator.update(trip);
     }
 
-    public void editTrip(Trip trip, String title, String destination, LocalDate startDate, LocalDate endDate, String description) {
-        trip.setTitle(title);
-        trip.setDestination(destination);
-        trip.setStartDate(startDate);
-        trip.setEndDate(endDate);
-        trip.setDescription(description);
-    }
-
-    public void deleteTrip(Trip trip) {
-        calculators.remove(trip);
-        repository.removeTrip(trip);
-    }
-
     // ---------- Travellers ----------
 
     public Traveller createTraveller(String name, String contactInfo, int age, String nationality, String passportNumber) {
+        validateTraveller(name, age, nationality, passportNumber);
         Traveller traveller = new Traveller(name,contactInfo,age,nationality,passportNumber);
         repository.addTraveller(traveller);
         return traveller;
     }
 
     public void editTraveller(Traveller traveller, String name, String contactInfo, int age, String nationality, String passportNumber) {
+        validateTraveller(name, age, nationality, passportNumber);
         traveller.setName(name);
         traveller.setContactInfo(contactInfo);
         traveller.setAge(age);
@@ -94,15 +115,32 @@ public class TravelController {
         traveller.setPassportNumber(passportNumber);
     }
 
+    private void validateTraveller(String name, int age, String nationality, String passportNumber){
+        if (name == null || name.isBlank()){
+            throw new IllegalArgumentException("Invalid traveller's name");
+        }
+        if (age < 0){
+            throw new IllegalArgumentException("Invalid traveller's age");
+        }
+        if (nationality == null || nationality.isBlank()){
+            throw new IllegalArgumentException("Invalid traveller's nationality");
+        }
+        if (passportNumber == null || passportNumber.isBlank()){
+            throw new IllegalArgumentException("Invalid traveller's passportNumber");
+        }
+    }
+
     public void deleteTraveller(Traveller traveller) { // traveller uit ons systeem verwijderen
         for(Trip trip:repository.getTrips()) {
             trip.removeTraveller(traveller); // uit alle trips halen
         }
         repository.removeTraveller(traveller);// uit onze repository
-
     }
 
     public void assignTraveller(Trip trip, Traveller traveller) {
+        if (!repository.getTravellers().contains(traveller)){
+            throw new IllegalArgumentException("Traveller is not registered");
+        }
         if(trip.getTravellers().contains(traveller)) {
             return;
         }
@@ -116,11 +154,9 @@ public class TravelController {
     // ---------- Itinerary ----------
 
     public void addItem(Trip trip, String title, LocalDateTime dateTime, ItemType type, String location, String description, double price) {
-        if (dateTime.toLocalDate().isBefore(trip.getStartDate()) || dateTime.toLocalDate().isAfter(trip.getEndDate())) {
-          throw new IllegalArgumentException();//controle datum
-      }
-          BasicItem item = new BasicItem(title, dateTime, type, location, description, price);
-          trip.addItem(item);
+        validateItem(trip, title, dateTime, type, location, description, price);
+        BasicItem item = new BasicItem(title, dateTime, type, location, description, price);
+        trip.addItem(item);
     }
 
     public void addExtra(Trip trip, ItineraryItem item, String extra) {
@@ -130,10 +166,39 @@ public class TravelController {
         } else if (extra.equalsIgnoreCase("insurance")) {
             decorated = new InsuranceExtra(item);
         } else {
-            throw new IllegalArgumentException("Onbekende extra: " + extra);
+            throw new IllegalArgumentException("Unknown extra: " + extra);
         }
-        trip.removeItem(item);
-        trip.addItem(decorated);
+        if (!trip.getItems().contains(item)){
+            throw new IllegalArgumentException("Item does not belong to this trip");
+        }
+        trip.replaceItem(item, decorated);
+    }
+
+    public void editItem(Trip trip, ItineraryItem item, String title, LocalDateTime dateTime, ItemType type, String location, String description, double price) {
+        if (!trip.getItems().contains(item)){
+            throw new IllegalArgumentException("Item does not belong to this trip");
+        }
+        validateItem(trip, title, dateTime, type, location, description, price);
+        BasicItem nieuwItem = new BasicItem(title, dateTime, type, location, description, price);
+        trip.replaceItem(item, nieuwItem);
+    }
+
+    private void validateItem(Trip trip, String title, LocalDateTime dateTime, ItemType type, String location, String description, double price) {
+        if (title == null || title.isBlank()){
+            throw new IllegalArgumentException("Invalid item title");
+        }
+        if (dateTime == null){
+            throw new IllegalArgumentException("Invalid item date");
+        }
+        if (dateTime.toLocalDate().isBefore(trip.getStartDate()) || dateTime.toLocalDate().isAfter(trip.getEndDate())) {
+            throw new IllegalArgumentException("Item date must be within the trip dates");//controle datum
+        }
+        if (type == null){
+            throw new IllegalArgumentException("Invalid item type");
+        }
+        if (price < 0){
+            throw new IllegalArgumentException("Invalid item price");
+        }
 
     }
 

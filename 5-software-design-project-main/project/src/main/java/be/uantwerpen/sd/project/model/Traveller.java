@@ -9,6 +9,11 @@ public class Traveller {
     private String passportNumber;
 
     public Traveller(String name, String contactInfo, int age, String nationality, String passportNumber) {
+        this.name = name;
+        this.contactInfo = contactInfo;
+        this.age = age;
+        this.nationality = nationality;
+        this.passportNumber = passportNumber;
     }
 
     public String getName() {

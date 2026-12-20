@@ -21,21 +21,21 @@ public class SurvivalVacationBuilder extends TripBuilder {
     public void buildAccommodation() {
         trip.addItem(new BasicItem(
                 "survival camp",
-                trip.getStartDate().atTime(1, 0),
+                trip.getStartDate().atTime(10, 0),
                 ItemType.ACCOMMODATION,
-                "Patagonia dessert",
-                "30 nights of surviving in the woods and dessert",
+                "Patagonia desert",
+                "30 nights of surviving in the woods and desert",
                 5000.0));
     }
 
     @Override
     public void buildActivities() {
         trip.addItem(new BasicItem(
-                "Cammel trip",
+                "Hike trip",
                 trip.getStartDate().plusDays(1).atTime(9, 0),
                 ItemType.ACTIVITY,
-                "Dubaï desert",
-                "Luxury Trip to the Dessert",
+                "Patagonia desert",
+                "A wild survival hike trip",
                 150.0));
     }
 }
