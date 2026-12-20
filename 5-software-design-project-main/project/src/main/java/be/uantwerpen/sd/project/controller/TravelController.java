@@ -12,11 +12,13 @@ import be.uantwerpen.sd.project.model.itinerary.ItineraryItem;
 import be.uantwerpen.sd.project.model.observer.PriceCalculator;
 import be.uantwerpen.sd.project.model.pricing.PricingStrategy;
 import be.uantwerpen.sd.project.model.pricing.SumStrategy;
+import be.uantwerpen.sd.project.model.repository.TravelEventType;
 import be.uantwerpen.sd.project.model.repository.TripRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class TravelController {
@@ -45,6 +47,11 @@ public class TravelController {
         registerTrip(trip,new SumStrategy());
         return trip;
     }
+
+    public List<Trip> getTrips() {
+        return repository.getTrips();
+    }
+
     public void editTrip(Trip trip, String title, String destination, LocalDate startDate, LocalDate endDate, String description) {
         validateTrip(title, startDate, endDate);
         trip.setTitle(title);
@@ -52,6 +59,7 @@ public class TravelController {
         trip.setStartDate(startDate);
         trip.setEndDate(endDate);
         trip.setDescription(description);
+        repository.fire(TravelEventType.TRIP_UPDATED);
     }
 
     private void validateTrip(String title, LocalDate startDate, LocalDate endDate){
@@ -95,6 +103,7 @@ public class TravelController {
         PriceCalculator currentCalculator = calculators.get(trip);
         currentCalculator.setStrategy(pricingStrategy);
         currentCalculator.update(trip);
+        repository.fire(TravelEventType.TRIP_UPDATED);
     }
 
     // ---------- Travellers ----------
@@ -106,6 +115,10 @@ public class TravelController {
         return traveller;
     }
 
+    public List<Traveller> getTravellers() {
+        return repository.getTravellers();
+    }
+
     public void editTraveller(Traveller traveller, String name, String contactInfo, int age, String nationality, String passportNumber) {
         validateTraveller(name, age, nationality, passportNumber);
         traveller.setName(name);
@@ -113,6 +126,7 @@ public class TravelController {
         traveller.setAge(age);
         traveller.setNationality(nationality);
         traveller.setPassportNumber(passportNumber);
+        repository.fire(TravelEventType.TRAVELLER_UPDATED);
     }
 
     private void validateTraveller(String name, int age, String nationality, String passportNumber){
@@ -145,10 +159,12 @@ public class TravelController {
             return;
         }
         trip.addTraveller(traveller);
+        repository.fire(TravelEventType.TRIP_UPDATED);
     }
 
     public void removeTraveller(Trip trip, Traveller traveller) { // traveller uit 1 reis halen
        trip.removeTraveller(traveller);
+       repository.fire(TravelEventType.TRIP_UPDATED);
     }
 
     // ---------- Itinerary ----------
@@ -157,6 +173,7 @@ public class TravelController {
         validateItem(trip, title, dateTime, type, location, description, price);
         BasicItem item = new BasicItem(title, dateTime, type, location, description, price);
         trip.addItem(item);
+        repository.fire(TravelEventType.ITEM_CHANGED);
     }
 
     public void addExtra(Trip trip, ItineraryItem item, String extra) {
@@ -172,6 +189,7 @@ public class TravelController {
             throw new IllegalArgumentException("Item does not belong to this trip");
         }
         trip.replaceItem(item, decorated);
+        repository.fire(TravelEventType.ITEM_CHANGED);
     }
 
     public void editItem(Trip trip, ItineraryItem item, String title, LocalDateTime dateTime, ItemType type, String location, String description, double price) {
@@ -181,6 +199,7 @@ public class TravelController {
         validateItem(trip, title, dateTime, type, location, description, price);
         BasicItem nieuwItem = new BasicItem(title, dateTime, type, location, description, price);
         trip.replaceItem(item, nieuwItem);
+        repository.fire(TravelEventType.ITEM_CHANGED);
     }
 
     private void validateItem(Trip trip, String title, LocalDateTime dateTime, ItemType type, String location, String description, double price) {
@@ -199,10 +218,10 @@ public class TravelController {
         if (price < 0){
             throw new IllegalArgumentException("Invalid item price");
         }
-
     }
 
     public void removeItem(Trip trip, ItineraryItem item) {
         trip.removeItem(item);
+        repository.fire(TravelEventType.ITEM_CHANGED);
     }
 }
