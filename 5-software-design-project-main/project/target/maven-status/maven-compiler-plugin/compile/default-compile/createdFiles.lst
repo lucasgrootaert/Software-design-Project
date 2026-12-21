@@ -16,6 +16,7 @@ be\uantwerpen\sd\project\model\builder\BeachVacationBuilder.class
 be\uantwerpen\sd\project\view\View$1.class
 be\uantwerpen\sd\project\model\itinerary\BreakfastExtra.class
 be\uantwerpen\sd\project\model\itinerary\InsuranceExtra.class
+be\uantwerpen\sd\project\viewfx\TravelView$4.class
 be\uantwerpen\sd\project\model\pricing\PerPersonStrategy.class
 be\uantwerpen\sd\project\model\repository\TravelEventType.class
 be\uantwerpen\sd\project\model\Trip.class

@@ -3,6 +3,7 @@ package be.uantwerpen.sd.project.model.itinerary;
 import be.uantwerpen.sd.project.model.ItemType;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public interface ItineraryItem {
 
@@ -17,5 +18,9 @@ public interface ItineraryItem {
     String getLocation();
 
     ItemType getType();
+
+    List<String> getExtras();
+
+    ItineraryItem getBaseItem();
 
 }

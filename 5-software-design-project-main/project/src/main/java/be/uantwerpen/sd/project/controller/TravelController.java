@@ -17,6 +17,7 @@ import be.uantwerpen.sd.project.model.repository.TripRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -177,17 +178,13 @@ public class TravelController {
     }
 
     public void addExtra(Trip trip, ItineraryItem item, String extra) {
-        ItineraryItem decorated;
-        if (extra.equalsIgnoreCase("breakfast")) {
-            decorated = new BreakfastExtra(item);
-        } else if (extra.equalsIgnoreCase("insurance")) {
-            decorated = new InsuranceExtra(item);
-        } else {
-            throw new IllegalArgumentException("Unknown extra: " + extra);
-        }
-        if (!trip.getItems().contains(item)){
+        if (!trip.getItems().contains(item)) {
             throw new IllegalArgumentException("Item does not belong to this trip");
         }
+        if (!getAvailableExtras(item).contains(extra.toLowerCase())){
+            throw new IllegalArgumentException("This extra is not available for this item");
+        }
+        ItineraryItem decorated = createExtra(item, extra.toLowerCase());
         trip.replaceItem(item, decorated);
         repository.fire(TravelEventType.ITEM_CHANGED);
     }
@@ -222,6 +219,48 @@ public class TravelController {
 
     public void removeItem(Trip trip, ItineraryItem item) {
         trip.removeItem(item);
+        repository.fire(TravelEventType.ITEM_CHANGED);
+    }
+
+    public List<String> getAvailableExtras(ItineraryItem item) {
+        List<String> available = new ArrayList<>();
+        if (item == null){
+            return available;
+        }
+        if (item.getType() == ItemType.ACCOMMODATION){
+            available.add("breakfast");
+        }
+        if (item.getType() == ItemType.ACCOMMODATION || item.getType() == ItemType.TRANSPORT){
+            available.add("insurance");
+        }
+        available.removeAll(item.getExtras());
+        return available;
+    }
+
+    private ItineraryItem createExtra(ItineraryItem item, String extra){
+        if (extra.equalsIgnoreCase("breakfast")){
+            return new BreakfastExtra(item);
+        }
+        if (extra.equalsIgnoreCase("insurance")){
+            return new InsuranceExtra(item);
+        }
+        throw new IllegalArgumentException("Unknown extra: " + extra);
+    }
+
+    public void removeExtra(Trip trip, ItineraryItem item, String extra){
+        if (!trip.getItems().contains(item)){
+            throw new IllegalArgumentException("Item does not belong to this trip");
+        }
+        if (!item.getExtras().contains(extra)){
+            throw new IllegalArgumentException("Item does not have this extra");
+        }
+        ItineraryItem rebuilt = item.getBaseItem();
+        for (String name : item.getExtras()){
+            if (!name.equals(extra)){
+                rebuilt = createExtra(rebuilt, name);
+            }
+        }
+        trip.replaceItem(item, rebuilt);
         repository.fire(TravelEventType.ITEM_CHANGED);
     }
 }

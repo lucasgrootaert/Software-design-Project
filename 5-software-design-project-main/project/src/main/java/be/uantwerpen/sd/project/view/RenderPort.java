@@ -13,6 +13,8 @@ public interface RenderPort {
     void showTravellers(List<Traveller> travellers);
     void showTripTravellers(List<Traveller> travellers);
     void showItems(List<ItineraryItem> items);
+    void showAvailableExtras(List<String> extras);
+    void showItemExtras(List<String> extras);
     void showDayOverview(LocalDate date,List<ItineraryItem> items);
     void showTotalPrice(double price);
     void showStandardHoliday(List<String> names);
@@ -20,6 +22,7 @@ public interface RenderPort {
 
     void clearInputs();
     void clearTravellerInputs();
+    void clearItemInputs();
 
     void setActionsEnabled(boolean hasSelection);
     void showError(String message);

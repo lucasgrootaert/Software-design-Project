@@ -1,18 +1,23 @@
 package be.uantwerpen.sd.project.view;
 
 import be.uantwerpen.sd.project.controller.TravelController;
+import be.uantwerpen.sd.project.model.ItemType;
 import be.uantwerpen.sd.project.model.Traveller;
 import be.uantwerpen.sd.project.model.Trip;
 import be.uantwerpen.sd.project.model.builder.BeachVacationBuilder;
 import be.uantwerpen.sd.project.model.builder.LuxuryVacationBuilder;
 import be.uantwerpen.sd.project.model.builder.SurvivalVacationBuilder;
 import be.uantwerpen.sd.project.model.builder.TripBuilder;
+import be.uantwerpen.sd.project.model.itinerary.ItineraryItem;
 import be.uantwerpen.sd.project.model.repository.TravelEventType;
 import be.uantwerpen.sd.project.model.repository.TripRepository;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 public final class View implements PropertyChangeListener {
@@ -158,6 +163,85 @@ public final class View implements PropertyChangeListener {
             return;
         }
         controller.removeTraveller(currentTrip, traveller);
+    }
+
+    public void onAddItem(String title, LocalDate date, String time, ItemType type, String location, String description,String price){
+        if (currentTrip == null){
+            return;
+        }
+        if (date == null || type == null){
+            ui.showError("Date and type cannot be null");
+            return;
+        }
+        try{
+            LocalTime localTime = LocalTime.parse(time.trim());
+            LocalDateTime dateTime = LocalDateTime.of(date,localTime);
+            double priceNumber = Double.parseDouble(price.trim());
+            controller.addItem(currentTrip,title,dateTime,type,location,description,priceNumber);
+            ui.clearItemInputs();
+        } catch (DateTimeException e){
+            ui.showError("Time must look like 14:30");
+        } catch (NumberFormatException e){
+            ui.showError("Price must be a number");
+        } catch (IllegalArgumentException e){
+            ui.showError(e.getMessage());
+        }
+    }
+
+    public void onEditItem(ItineraryItem item, String title, LocalDate date, String time, ItemType type, String location, String description,String price){
+        if (currentTrip == null || item == null){
+            return;
+        }
+        if (date == null || type == null){
+            ui.showError("Date and type cannot be null");
+            return;
+        }
+        try{
+            LocalTime localTime = LocalTime.parse(time.trim());
+            LocalDateTime dateTime = LocalDateTime.of(date,localTime);
+            double priceNumber = Double.parseDouble(price.trim());
+            controller.editItem(currentTrip,item, title,dateTime,type,location,description,priceNumber);
+        } catch (DateTimeException e){
+            ui.showError("Time must look like 14:30");
+        } catch (NumberFormatException e){
+            ui.showError("Price must be a number");
+        } catch (IllegalArgumentException e){
+            ui.showError(e.getMessage());
+        }
+    }
+
+    public void onRemoveItem(ItineraryItem item){
+        if (currentTrip != null && item != null){
+            controller.removeItem(currentTrip, item);
+        }
+    }
+
+    public void onAddExtra(ItineraryItem item, String extra){
+        if (currentTrip == null || item == null || extra == null){
+            return;
+        }
+        try{
+            controller.addExtra(currentTrip, item, extra);
+        } catch (IllegalArgumentException e){
+            ui.showError(e.getMessage());
+        }
+    }
+
+    public void onItemSelected(ItineraryItem item){
+        ui.showAvailableExtras(controller.getAvailableExtras(item));
+        ui.showItemExtras(item == null ? List.of() : item.getExtras());
+    }
+
+
+    public void onRemoveExtra(ItineraryItem item, String extra){
+        if (currentTrip == null || item == null || extra == null){
+            return;
+        }
+        try{
+            controller.removeExtra(currentTrip, item, extra);
+        } catch (IllegalArgumentException e){
+            ui.showError(e.getMessage());
+        }
     }
 
     @Override

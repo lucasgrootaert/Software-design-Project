@@ -3,6 +3,7 @@ package be.uantwerpen.sd.project.model.itinerary;
 import be.uantwerpen.sd.project.model.ItemType;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class BasicItem implements ItineraryItem {
 
@@ -48,5 +49,15 @@ public class BasicItem implements ItineraryItem {
     @Override
     public LocalDateTime getDateTime() {
         return dateTime;
+    }
+
+    @Override
+    public List<String> getExtras() {
+        return List.of();
+    }
+
+    @Override
+    public ItineraryItem getBaseItem() {
+        return this;
     }
 }
