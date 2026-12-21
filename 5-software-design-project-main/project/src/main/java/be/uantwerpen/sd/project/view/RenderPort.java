@@ -19,12 +19,9 @@ public interface RenderPort {
     void showTotalPrice(double price);
     void showPricingStrategy(String name);
     void showStandardHoliday(List<String> names);
-
-
     void clearInputs();
     void clearTravellerInputs();
     void clearItemInputs();
-
     void setActionsEnabled(boolean hasSelection);
     void showError(String message);
 }
