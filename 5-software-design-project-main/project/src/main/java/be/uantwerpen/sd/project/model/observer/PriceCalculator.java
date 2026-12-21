@@ -15,6 +15,10 @@ public class PriceCalculator implements TripObserver {
         this.strategy = strategy;
     }
 
+    public PricingStrategy getStrategy() {
+        return strategy;
+    }
+
     @Override
     public void update(Trip trip) {
         double currentPrice = this.strategy.calculate(trip);

@@ -55,6 +55,12 @@ public class TravelController {
 
     public void editTrip(Trip trip, String title, String destination, LocalDate startDate, LocalDate endDate, String description) {
         validateTrip(title, startDate, endDate);
+        for (ItineraryItem item : trip.getItems()){
+            LocalDate date = item.getDateTime().toLocalDate();
+            if (date.isBefore(startDate) || date.isAfter(endDate)) {
+                throw new IllegalArgumentException("Item '" + item.getTitle() + "' falls outside the new trip dates");
+            }
+        }
         trip.setTitle(title);
         trip.setDestination(destination);
         trip.setStartDate(startDate);
@@ -194,8 +200,13 @@ public class TravelController {
             throw new IllegalArgumentException("Item does not belong to this trip");
         }
         validateItem(trip, title, dateTime, type, location, description, price);
-        BasicItem nieuwItem = new BasicItem(title, dateTime, type, location, description, price);
-        trip.replaceItem(item, nieuwItem);
+        ItineraryItem rebuilt = new BasicItem(title, dateTime, type, location, description, price);
+        for (String name : item.getExtras()){
+            if (getAvailableExtras(rebuilt).contains(name)){
+                rebuilt = createExtra(rebuilt, name);
+            }
+        }
+        trip.replaceItem(item, rebuilt);
         repository.fire(TravelEventType.ITEM_CHANGED);
     }
 
@@ -262,5 +273,13 @@ public class TravelController {
         }
         trip.replaceItem(item, rebuilt);
         repository.fire(TravelEventType.ITEM_CHANGED);
+    }
+
+    public String getPricingStrategyName(Trip trip){
+        PriceCalculator calculator = calculators.get(trip);
+        if (calculator == null){
+            return "Total";
+        }
+        return calculator.getStrategy().getName();
     }
 }

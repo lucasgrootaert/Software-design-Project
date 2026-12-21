@@ -9,6 +9,9 @@ import be.uantwerpen.sd.project.model.builder.LuxuryVacationBuilder;
 import be.uantwerpen.sd.project.model.builder.SurvivalVacationBuilder;
 import be.uantwerpen.sd.project.model.builder.TripBuilder;
 import be.uantwerpen.sd.project.model.itinerary.ItineraryItem;
+import be.uantwerpen.sd.project.model.pricing.PerPersonStrategy;
+import be.uantwerpen.sd.project.model.pricing.PricingStrategy;
+import be.uantwerpen.sd.project.model.pricing.SumStrategy;
 import be.uantwerpen.sd.project.model.repository.TravelEventType;
 import be.uantwerpen.sd.project.model.repository.TripRepository;
 
@@ -25,6 +28,7 @@ public final class View implements PropertyChangeListener {
     private final TravelController controller;
     private final RenderPort ui;
     private Trip currentTrip;
+    private LocalDate currentDate;
 
     public View(TravelController controller,TripRepository repository, RenderPort renderPort) {
         this.controller = controller;
@@ -54,10 +58,21 @@ public final class View implements PropertyChangeListener {
             ui.showTripTravellers(currentTrip.getTravellers());
             ui.showItems(currentTrip.getItems());
             ui.showTotalPrice(currentTrip.getTotalPrice());
+            ui.showPricingStrategy(controller.getPricingStrategyName(currentTrip));
         } else {
             ui.showTripTravellers(List.of());
             ui.showItems(List.of());
             ui.showTotalPrice(0);
+            ui.showPricingStrategy("Total");
+        }
+        refreshDayOverview();
+    }
+
+    private void refreshDayOverview(){
+        if (currentTrip != null && currentDate != null){
+            ui.showDayOverview(currentDate, currentTrip.getItemsForDay(currentDate));
+        } else {
+            ui.showDayOverview(LocalDate.now(),List.of());
         }
     }
 
@@ -94,6 +109,7 @@ public final class View implements PropertyChangeListener {
     }
 
     public void onDaySelected(LocalDate date){
+        currentDate = date;
         if (currentTrip != null && date != null){
             ui.showDayOverview(date, currentTrip.getItemsForDay(date));
         }
@@ -239,6 +255,25 @@ public final class View implements PropertyChangeListener {
         }
         try{
             controller.removeExtra(currentTrip, item, extra);
+        } catch (IllegalArgumentException e){
+            ui.showError(e.getMessage());
+        }
+    }
+
+    public void onChangePricingStrategy(String name){
+        if (currentTrip == null || name == null){
+            return;
+        }
+        PricingStrategy strategy;
+        switch (name){
+            case "Total" -> strategy = new SumStrategy();
+            case "Per person" -> strategy = new PerPersonStrategy();
+            default -> {
+                return;
+            }
+        }
+        try {
+            controller.changePricingStrategy(currentTrip,strategy);
         } catch (IllegalArgumentException e){
             ui.showError(e.getMessage());
         }

@@ -14,4 +14,9 @@ public class PerPersonStrategy implements PricingStrategy {
         }
         return totalprice / numberOfTravellers;
     }
+
+    @Override
+    public String getName(){
+        return "Per person";
+    }
 }

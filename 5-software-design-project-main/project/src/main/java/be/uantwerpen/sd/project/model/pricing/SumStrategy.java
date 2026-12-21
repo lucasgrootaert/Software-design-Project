@@ -13,4 +13,11 @@ public class SumStrategy implements PricingStrategy {
         }
         return sum;
     }
+
+    @Override
+    public String getName(){
+        return "Total";
+    }
+
+
 }

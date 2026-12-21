@@ -17,6 +17,7 @@ public interface RenderPort {
     void showItemExtras(List<String> extras);
     void showDayOverview(LocalDate date,List<ItineraryItem> items);
     void showTotalPrice(double price);
+    void showPricingStrategy(String name);
     void showStandardHoliday(List<String> names);
 
 
