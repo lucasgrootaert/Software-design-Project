@@ -5,6 +5,7 @@ be\uantwerpen\sd\project\model\itinerary\ExtraDecorator.class
 be\uantwerpen\sd\project\model\ItemType.class
 be\uantwerpen\sd\project\model\repository\TripRepository.class
 be\uantwerpen\sd\project\model\builder\SurvivalVacationBuilder.class
+be\uantwerpen\sd\project\viewfx\TravelView$2.class
 be\uantwerpen\sd\project\viewfx\TravelView.class
 be\uantwerpen\sd\project\model\Traveller.class
 be\uantwerpen\sd\project\model\pricing\SumStrategy.class
@@ -18,6 +19,7 @@ be\uantwerpen\sd\project\model\itinerary\InsuranceExtra.class
 be\uantwerpen\sd\project\model\pricing\PerPersonStrategy.class
 be\uantwerpen\sd\project\model\repository\TravelEventType.class
 be\uantwerpen\sd\project\model\Trip.class
+be\uantwerpen\sd\project\viewfx\TravelView$3.class
 be\uantwerpen\sd\project\ViewApp.class
 be\uantwerpen\sd\project\model\builder\LuxuryVacationBuilder.class
 be\uantwerpen\sd\project\viewfx\TravelView$1.class

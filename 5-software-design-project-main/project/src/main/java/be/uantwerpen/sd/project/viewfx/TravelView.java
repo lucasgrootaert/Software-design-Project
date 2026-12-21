@@ -20,15 +20,34 @@ import java.util.List;
 public class TravelView extends BorderPane implements RenderPort {
     private View logic;
     private final ListView<Trip> tripList = new ListView<>();
+    private final ListView<Traveller> travellerList = new ListView<>();
+    private final ListView<Traveller> tripTravellerList = new ListView<>();
+
+
     private final TabPane tabs = new TabPane();
     private final TextField titleField = new TextField();
     private final TextField destinationField = new TextField();
     private final TextField descriptionField = new TextField();
+
+    private final TextField travellerNameField = new TextField();
+    private final TextField travellerContactField = new TextField();
+    private final TextField travellerAgeField = new TextField();
+    private final TextField travellerNationalityField = new TextField();
+    private final TextField travellerPassportField = new TextField();
+
+
     private final DatePicker startPicker = new DatePicker();
     private final DatePicker endPicker = new DatePicker();
+
     private final Button addTripButton = new Button("Add");
     private final Button deleteTripButton = new Button("Delete");
     private final Button editTripButton = new Button("Edit");
+
+    private final Button addTravellerButton = new Button("Add");
+    private final Button editTravellerButton = new Button("Edit");
+    private final Button deleteTravellerButton = new Button("Delete");
+    private final Button assignTravellerButton = new Button("Assign to trip");
+    private final Button removeTravellerButton = new Button("Remove from trip");
 
     private final ComboBox<String> holidayBox = new ComboBox<>();
     private final Button createHolidayButton = new Button("Create standard holiday");
@@ -65,13 +84,51 @@ public class TravelView extends BorderPane implements RenderPort {
             }
         });
 
+        travellerList.setCellFactory(param -> new ListCell<Traveller>(){
+            @Override
+            protected void updateItem(Traveller t, boolean empty) {
+                super.updateItem(t, empty);
+                if (empty || t == null) {
+                    setText(null);
+                    return;
+                }
+                setText(t.getName() + " (" + t.getNationality() + ")");
+            }
+        });
+        tripTravellerList.setCellFactory(param -> new ListCell<Traveller>(){
+            @Override
+            protected void updateItem(Traveller t, boolean empty) {
+                super.updateItem(t, empty);
+                if (empty || t == null) {
+                    setText(null);
+                    return;
+                }
+                setText(t.getName() + " (" + t.getNationality() + ")");
+            }
+        });
+        travellerList.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                travellerNameField.setText(newValue.getName());
+                travellerContactField.setText(newValue.getContactInfo());
+                travellerAgeField.setText(String.valueOf(newValue.getAge()));
+                travellerNationalityField.setText(newValue.getNationality());
+                travellerPassportField.setText(newValue.getPassportNumber());
+            } else {
+                clearTravellerInputs();
+            }
+        });
+
         Tab tripTab = new Tab("Trip");
         tripTab.setClosable(false);
         tripTab.setContent(buildTripTab());
+
         Tab travellerTab = new Tab("Travellers");
         travellerTab.setClosable(false);
+        travellerTab.setContent(buildTravellerTab());
+
         Tab itineraryTab = new Tab("Itinerary");
         itineraryTab.setClosable(false);
+
         Tab dayTab = new Tab("Day Overview");
         dayTab.setClosable(false);
 
@@ -99,6 +156,37 @@ public class TravelView extends BorderPane implements RenderPort {
         createHolidayButton.setOnAction(event -> {
             if (logic != null) {
                 logic.onCreateStandardHoliday(holidayBox.getValue());
+            }
+        });
+
+        addTravellerButton.setOnAction(event -> {
+            if (logic != null) {
+                logic.onAddTraveller(travellerNameField.getText(),travellerContactField.getText(),travellerAgeField.getText(),travellerNationalityField.getText(),travellerPassportField.getText());
+            }
+        });
+
+        editTravellerButton.setOnAction(event -> {
+            if (logic != null) {
+                Traveller selected = travellerList.getSelectionModel().getSelectedItem();
+                logic.onEditTraveller(selected,travellerNameField.getText(),travellerContactField.getText(),travellerAgeField.getText(),travellerNationalityField.getText(),travellerPassportField.getText());
+            }
+        });
+
+        deleteTravellerButton.setOnAction(event -> {
+            if (logic != null) {
+                logic.onDeleteTraveller(travellerList.getSelectionModel().getSelectedItem());
+            }
+        });
+
+        assignTravellerButton.setOnAction(event -> {
+            if (logic != null) {
+                logic.onAssignTraveller(travellerList.getSelectionModel().getSelectedItem());
+            }
+        });
+
+        removeTravellerButton.setOnAction(event -> {
+            if (logic != null) {
+                logic.onRemoveTravellerFromTrip(tripTravellerList.getSelectionModel().getSelectedItem());
             }
         });
 
@@ -131,6 +219,36 @@ public class TravelView extends BorderPane implements RenderPort {
         return vbox;
     }
 
+    private Node buildTravellerTab(){
+        travellerNameField.setPromptText("Name");
+        travellerContactField.setPromptText("Contact info");
+        travellerAgeField.setPromptText("Age");
+        travellerNationalityField.setPromptText("Nationality");
+        travellerPassportField.setPromptText("Passport number");
+
+        HBox formButtons = new HBox(8, addTravellerButton, editTravellerButton, deleteTravellerButton);
+
+        VBox left = new VBox(8,
+                new Label("All travellers"),
+                travellerList,
+                travellerNameField,
+                travellerContactField,
+                travellerAgeField,
+                travellerNationalityField,
+                travellerPassportField,
+                formButtons);
+
+        VBox right = new VBox(8,
+                new Label("Travellers on selected trip"),
+                tripTravellerList,
+                assignTravellerButton,
+                removeTravellerButton);
+
+        HBox root = new HBox(16, left, right);
+        root.setPadding(new Insets(12));
+        return root;
+    }
+
 
     public void attachLogic(View logic){
         this.logic = logic;
@@ -149,12 +267,20 @@ public class TravelView extends BorderPane implements RenderPort {
 
     @Override
     public void showTravellers(List<Traveller> travellers) {
-
+        Platform.runLater(() ->{
+            Traveller prev = travellerList.getSelectionModel().getSelectedItem();
+            travellerList.getItems().setAll(travellers);
+            if (prev != null && travellers.contains(prev)) {
+                travellerList.getSelectionModel().select(prev);
+            }
+        });
     }
 
     @Override
     public void showTripTravellers(List<Traveller> travellers) {
-
+        Platform.runLater(() -> {
+            tripTravellerList.getItems().setAll(travellers);
+        });
     }
 
     @Override
@@ -188,7 +314,17 @@ public class TravelView extends BorderPane implements RenderPort {
             startPicker.setValue(null);
             endPicker.setValue(null);
         });
+    }
 
+    @Override
+    public void clearTravellerInputs(){
+        Platform.runLater(()->{
+            travellerNameField.clear();
+            travellerContactField.clear();
+            travellerAgeField.clear();
+            travellerNationalityField.clear();
+            travellerPassportField.clear();
+        });
     }
 
     @Override

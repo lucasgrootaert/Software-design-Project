@@ -1,6 +1,7 @@
 package be.uantwerpen.sd.project.view;
 
 import be.uantwerpen.sd.project.controller.TravelController;
+import be.uantwerpen.sd.project.model.Traveller;
 import be.uantwerpen.sd.project.model.Trip;
 import be.uantwerpen.sd.project.model.builder.BeachVacationBuilder;
 import be.uantwerpen.sd.project.model.builder.LuxuryVacationBuilder;
@@ -107,6 +108,56 @@ public final class View implements PropertyChangeListener {
             }
         }
         controller.createStandardHoliday(builder);
+    }
+
+    public void onAddTraveller(String name, String contactInfo,String age, String nationality, String passportNumber){
+        try{
+            int ageNumber = Integer.parseInt(age.trim());
+            controller.createTraveller(name,contactInfo,ageNumber,nationality,passportNumber);
+            ui.clearTravellerInputs();
+        } catch (NumberFormatException e){
+            ui.showError("Age must be a number");
+        } catch (IllegalArgumentException e){
+            ui.showError(e.getMessage());
+        }
+    }
+
+    public void onEditTraveller(Traveller traveller, String name, String contactInfo, String age, String nationality, String passportNumber){
+        if (traveller == null){
+            return;
+        }
+        try{
+            int ageNumber = Integer.parseInt(age.trim());
+            controller.editTraveller(traveller,name,contactInfo,ageNumber,nationality,passportNumber);
+        } catch (NumberFormatException e){
+            ui.showError("Age must be a number");
+        } catch (IllegalArgumentException e){
+            ui.showError(e.getMessage());
+        }
+    }
+
+    public void onDeleteTraveller(Traveller traveller){
+        if (traveller != null){
+            controller.deleteTraveller(traveller);
+        }
+    }
+
+    public void onAssignTraveller(Traveller traveller){
+        if (traveller == null || currentTrip == null){
+            return;
+        }
+        try{
+            controller.assignTraveller(currentTrip, traveller);
+        } catch (IllegalArgumentException e){
+            ui.showError(e.getMessage());
+        }
+    }
+
+    public void onRemoveTravellerFromTrip(Traveller traveller){
+        if (traveller == null || currentTrip == null){
+            return;
+        }
+        controller.removeTraveller(currentTrip, traveller);
     }
 
     @Override

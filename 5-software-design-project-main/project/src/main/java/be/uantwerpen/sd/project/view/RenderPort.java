@@ -16,7 +16,11 @@ public interface RenderPort {
     void showDayOverview(LocalDate date,List<ItineraryItem> items);
     void showTotalPrice(double price);
     void showStandardHoliday(List<String> names);
+
+
     void clearInputs();
+    void clearTravellerInputs();
+
     void setActionsEnabled(boolean hasSelection);
     void showError(String message);
 }
