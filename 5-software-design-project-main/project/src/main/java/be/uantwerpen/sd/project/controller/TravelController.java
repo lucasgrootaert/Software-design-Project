@@ -3,13 +3,17 @@ package be.uantwerpen.sd.project.controller;
 import be.uantwerpen.sd.project.model.ItemType;
 import be.uantwerpen.sd.project.model.Traveller;
 import be.uantwerpen.sd.project.model.Trip;
+import be.uantwerpen.sd.project.model.builder.BeachVacationBuilder;
 import be.uantwerpen.sd.project.model.builder.HolidayDirector;
+import be.uantwerpen.sd.project.model.builder.LuxuryVacationBuilder;
+import be.uantwerpen.sd.project.model.builder.SurvivalVacationBuilder;
 import be.uantwerpen.sd.project.model.builder.TripBuilder;
 import be.uantwerpen.sd.project.model.itinerary.BasicItem;
 import be.uantwerpen.sd.project.model.itinerary.BreakfastExtra;
 import be.uantwerpen.sd.project.model.itinerary.InsuranceExtra;
 import be.uantwerpen.sd.project.model.itinerary.ItineraryItem;
 import be.uantwerpen.sd.project.model.observer.PriceCalculator;
+import be.uantwerpen.sd.project.model.pricing.PerPersonStrategy;
 import be.uantwerpen.sd.project.model.pricing.PricingStrategy;
 import be.uantwerpen.sd.project.model.pricing.SumStrategy;
 import be.uantwerpen.sd.project.model.repository.TravelEventType;
@@ -103,6 +107,27 @@ public class TravelController {
         return trip;
     }
 
+    // Overload voor de View: de View mag de concrete TripBuilder-klassen niet kennen
+    // (anders zou de view rechtstreeks met het model/de builders praten, wat niet mag
+    // volgens MVC). De View geeft enkel de naam van het pakket door; de controller kent
+    // de mapping naar de concrete builder.
+    public Trip createStandardHoliday(String holidayType) {
+        TripBuilder builder = resolveBuilder(holidayType);
+        return createStandardHoliday(builder);
+    }
+
+    private TripBuilder resolveBuilder(String holidayType) {
+        if (holidayType == null) {
+            throw new IllegalArgumentException("Invalid holiday type");
+        }
+        return switch (holidayType) {
+            case "Beach" -> new BeachVacationBuilder();
+            case "Luxury" -> new LuxuryVacationBuilder();
+            case "Survival" -> new SurvivalVacationBuilder();
+            default -> throw new IllegalArgumentException("Unknown holiday type: " + holidayType);
+        };
+    }
+
     public void changePricingStrategy(Trip trip,PricingStrategy pricingStrategy) {
         if (calculators.get(trip) == null){
             throw new IllegalArgumentException("Trip is not registered");
@@ -111,6 +136,23 @@ public class TravelController {
         currentCalculator.setStrategy(pricingStrategy);
         currentCalculator.update(trip);
         repository.fire(TravelEventType.TRIP_UPDATED);
+    }
+
+    // Zelfde reden als hierboven: de View mag SumStrategy/PerPersonStrategy niet
+    // rechtstreeks aanmaken. Ze geeft enkel de naam van de strategie door.
+    public void changePricingStrategy(Trip trip, String strategyName) {
+        changePricingStrategy(trip, resolveStrategy(strategyName));
+    }
+
+    private PricingStrategy resolveStrategy(String strategyName) {
+        if (strategyName == null) {
+            throw new IllegalArgumentException("Invalid pricing strategy");
+        }
+        return switch (strategyName) {
+            case "Total" -> new SumStrategy();
+            case "Per person" -> new PerPersonStrategy();
+            default -> throw new IllegalArgumentException("Unknown pricing strategy: " + strategyName);
+        };
     }
 
     // ---------- Travellers ----------

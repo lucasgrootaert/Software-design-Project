@@ -4,14 +4,7 @@ import be.uantwerpen.sd.project.controller.TravelController;
 import be.uantwerpen.sd.project.model.ItemType;
 import be.uantwerpen.sd.project.model.Traveller;
 import be.uantwerpen.sd.project.model.Trip;
-import be.uantwerpen.sd.project.model.builder.BeachVacationBuilder;
-import be.uantwerpen.sd.project.model.builder.LuxuryVacationBuilder;
-import be.uantwerpen.sd.project.model.builder.SurvivalVacationBuilder;
-import be.uantwerpen.sd.project.model.builder.TripBuilder;
 import be.uantwerpen.sd.project.model.itinerary.ItineraryItem;
-import be.uantwerpen.sd.project.model.pricing.PerPersonStrategy;
-import be.uantwerpen.sd.project.model.pricing.PricingStrategy;
-import be.uantwerpen.sd.project.model.pricing.SumStrategy;
 import be.uantwerpen.sd.project.model.repository.TravelEventType;
 import be.uantwerpen.sd.project.model.repository.TripRepository;
 
@@ -119,16 +112,14 @@ public final class View implements PropertyChangeListener {
         if (name == null){
             return;
         }
-        TripBuilder builder;
-        switch (name){
-            case "Beach" -> builder = new BeachVacationBuilder();
-            case "Luxury" -> builder = new LuxuryVacationBuilder();
-            case "Survival" -> builder = new SurvivalVacationBuilder();
-            default -> {
-                return;
-            }
+        // De View kent enkel de naam van het pakket (bv. "Beach"); de controller beslist
+        // welke concrete TripBuilder daarbij hoort. Zo hoeft de View de builder-klassen
+        // van het model niet te kennen (geen View -> Model koppeling).
+        try{
+            controller.createStandardHoliday(name);
+        } catch (IllegalArgumentException e){
+            ui.showError(e.getMessage());
         }
-        controller.createStandardHoliday(builder);
     }
 
     public void onAddTraveller(String name, String contactInfo,String age, String nationality, String passportNumber){
@@ -264,16 +255,10 @@ public final class View implements PropertyChangeListener {
         if (currentTrip == null || name == null){
             return;
         }
-        PricingStrategy strategy;
-        switch (name){
-            case "Total" -> strategy = new SumStrategy();
-            case "Per person" -> strategy = new PerPersonStrategy();
-            default -> {
-                return;
-            }
-        }
+        // Zelfde principe: de View geeft enkel de naam van de strategie door, de
+        // controller kiest/maakt de concrete PricingStrategy (SumStrategy/PerPersonStrategy).
         try {
-            controller.changePricingStrategy(currentTrip,strategy);
+            controller.changePricingStrategy(currentTrip,name);
         } catch (IllegalArgumentException e){
             ui.showError(e.getMessage());
         }

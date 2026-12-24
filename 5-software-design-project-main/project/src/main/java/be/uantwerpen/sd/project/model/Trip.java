@@ -20,6 +20,7 @@ public class Trip {
     private List<TripObserver> observers;
     private double totalPrice;
 
+    // CONSTRUCTOR (Empty values)
     public Trip() {
         this.travellers = new ArrayList<Traveller>();
         this.observers = new ArrayList<>();
@@ -32,6 +33,7 @@ public class Trip {
         this.totalPrice = 0.0;
     }
 
+    // GETTERS
     public String getTitle() {
         return title;
     }
@@ -63,6 +65,7 @@ public class Trip {
         return totalPrice;
     }
 
+    //SETTERS
     public void setTitle(String title) {
         this.title = title;
     }
@@ -96,6 +99,7 @@ public class Trip {
     }
 
 
+    // ITEMS
     public void addItem(ItineraryItem item) {
         items.add(item);
         this.notifyObservers();
@@ -115,6 +119,15 @@ public class Trip {
         this.notifyObservers();
     }
 
+    public List<ItineraryItem> getItemsForDay(LocalDate date) {
+        if (date.isBefore(startDate) || date.isAfter(endDate)) {
+            return new ArrayList<>();
+        }
+        return items.stream().filter(i -> i.getDateTime().toLocalDate().equals(date)).sorted(Comparator.comparing(ItineraryItem::getDateTime)).toList();
+    }
+
+
+    // TRAVELLERS
     public void addTraveller(Traveller traveller) {
         travellers.add(traveller);
         this.notifyObservers();
@@ -125,12 +138,7 @@ public class Trip {
     }
 
 
-    public List<ItineraryItem> getItemsForDay(LocalDate date) {
-        if (date.isBefore(startDate) || date.isAfter(endDate)) {
-            return new ArrayList<>();
-        }
-        return items.stream().filter(i -> i.getDateTime().toLocalDate().equals(date)).sorted(Comparator.comparing(ItineraryItem::getDateTime)).toList();
-    }
+
 
     public void addObserver(TripObserver o) {
         observers.add(o);
