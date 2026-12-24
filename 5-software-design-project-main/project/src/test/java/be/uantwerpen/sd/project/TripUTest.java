@@ -111,7 +111,7 @@ public class TripUTest {
 
     // ITEMS TESTS
     @Test
-    void addItem_TEst() {
+    void addItem_Test() {
         ItineraryItem item = createItem(LocalDateTime.of(2027, 5, 2, 10, 0));
         trip.addItem(item);
 

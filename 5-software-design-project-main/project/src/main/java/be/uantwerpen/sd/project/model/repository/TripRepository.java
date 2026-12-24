@@ -62,6 +62,4 @@ public class TripRepository {
         pcs.firePropertyChange("travel", null, evt);
     }
 
-
-
 }

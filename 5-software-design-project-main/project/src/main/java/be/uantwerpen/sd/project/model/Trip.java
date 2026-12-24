@@ -137,9 +137,6 @@ public class Trip {
         this.notifyObservers();
     }
 
-
-
-
     public void addObserver(TripObserver o) {
         observers.add(o);
         o.update(this);
