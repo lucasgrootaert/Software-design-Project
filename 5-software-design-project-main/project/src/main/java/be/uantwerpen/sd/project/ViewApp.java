@@ -8,16 +8,17 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+// Entry point of the JavaFX application. Creates the controller and the views and connects them.
 public class ViewApp extends Application {
     public static void main(String[] args) {launch(args);}
 
+    // Wires the parts together: View holds the UI logic, TravelView draws the screen.
     public void start(Stage stage) {
 
         TravelController controller = new TravelController();
         TripRepository repository = TripRepository.getInstance();
         TravelView travelView = new TravelView();
 
-        //controller.createTrip("Rome", "Italie", LocalDate.of(2027,5,1), LocalDate.of(2027,5,7),"test");
         View view = new View(controller,repository,travelView);
 
         travelView.attachLogic(view);

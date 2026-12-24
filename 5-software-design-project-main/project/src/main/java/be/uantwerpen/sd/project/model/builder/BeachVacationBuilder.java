@@ -5,8 +5,10 @@ import be.uantwerpen.sd.project.model.itinerary.BasicItem;
 
 import java.time.LocalDate;
 
+// Concrete builder for the beach holiday package.
 public class BeachVacationBuilder extends TripBuilder {
 
+    // Sets the title, destination, a 7-day period starting in 30 days and the description.
     @Override
     public void buildDestination() {
         LocalDate start = LocalDate.now().plusDays(30);
@@ -17,6 +19,7 @@ public class BeachVacationBuilder extends TripBuilder {
         trip.setDescription("A relaxing week at the beach");
     }
 
+    // Adds the accommodation item on the first day.
     @Override
     public void buildAccommodation() {
         trip.addItem(new BasicItem(
@@ -28,6 +31,7 @@ public class BeachVacationBuilder extends TripBuilder {
                 700.0));
     }
 
+    // Adds the activity on the second day.
     @Override
     public void buildActivities() {
         trip.addItem(new BasicItem(

@@ -1,4 +1,4 @@
-package be.uantwerpen.sd.project;
+package be.uantwerpen.sd.project.unitTests;
 
 import be.uantwerpen.sd.project.model.Traveller;
 import be.uantwerpen.sd.project.model.Trip;
@@ -17,13 +17,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /*
- * Testklasse ==> TripRepository
-
+ * Unit tests for TripRepository (thread-safe Singleton that stores trips and
+ * travellers and notifies PropertyChangeListeners).
+ * Because all tests share one instance, the repository is emptied before each test.
  */
 public class TripRepositoryUTest {
     private TripRepository repository;
 
-    @BeforeEach // draait voor elke test opnieuw
+    @BeforeEach // runs again before every test
     public void setUp() {
         repository = TripRepository.getInstance();
         for (Trip trip : repository.getTrips()) {
@@ -34,6 +35,7 @@ public class TripRepositoryUTest {
         }
     }
 
+    // Every call to getInstance() returns the very same object.
     @Test
     public void getInstance_returnsSameInstance() {
         TripRepository first = TripRepository.getInstance();
@@ -41,6 +43,7 @@ public class TripRepositoryUTest {
         assertSame(first,second);
     }
 
+    // A trip can be added to and removed from the repository.
     @Test
     public void addAndRemoveTrips(){
         Trip trip = new Trip();
@@ -52,6 +55,7 @@ public class TripRepositoryUTest {
         assertFalse(repository.getTrips().contains(trip));
     }
 
+    // A traveller can be added to and removed from the repository.
     @Test
     public void addAndRemoveTravellers(){
         Traveller traveller = mock(Traveller.class);
@@ -63,6 +67,7 @@ public class TripRepositoryUTest {
         assertFalse(repository.getTravellers().contains(traveller));
     }
 
+    // The returned lists are unmodifiable copies, protecting the internal state.
     @Test
     public void getLists_AreNotChangeable(){
         List<Trip> trips = repository.getTrips();
@@ -75,6 +80,7 @@ public class TripRepositoryUTest {
         });
     }
 
+    // Every add or remove notifies the listener; the call count accumulates.
     @Test
     public void changes_NotifyListener(){
         PropertyChangeListener listener = mock(PropertyChangeListener.class);
@@ -97,6 +103,7 @@ public class TripRepositoryUTest {
         repository.removePropertyChangeListener(listener);
     }
 
+    // Documents current behaviour: removing an unknown trip still fires an event.
     @Test
     public void removeTrip_FromEmptyList_StillNotifiesListener() {
         PropertyChangeListener listener = mock(PropertyChangeListener.class);
@@ -109,6 +116,7 @@ public class TripRepositoryUTest {
         repository.removePropertyChangeListener(listener);
     }
 
+    // A listener that has been removed receives no further events.
     @Test
     public void removedListerner_IsNotNotified(){
         PropertyChangeListener listener = mock(PropertyChangeListener.class);
@@ -120,6 +128,7 @@ public class TripRepositoryUTest {
         verify(listener, never()).propertyChange(any(PropertyChangeEvent.class));
     }
 
+    // The event carries the given TravelEventType as its new value.
     @Test
     public void fire_SendsCorrectEventType(){
         PropertyChangeListener listener = mock(PropertyChangeListener.class);

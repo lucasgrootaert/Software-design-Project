@@ -18,8 +18,12 @@ import javafx.scene.layout.VBox;
 import java.time.LocalDate;
 import java.util.List;
 
+// JavaFX implementation of RenderPort. It builds the screen, forwards user actions
+// to the View and displays the data it receives.
 public class TravelView extends BorderPane implements RenderPort {
     private View logic;
+
+    // Lists, input fields, buttons and labels of the screen.
     private final ListView<Trip> tripList = new ListView<>();
     private final ListView<Traveller> travellerList = new ListView<>();
     private final ListView<Traveller> tripTravellerList = new ListView<>();
@@ -83,15 +87,20 @@ public class TravelView extends BorderPane implements RenderPort {
     private final Label dayTotalLabel = new Label("Total: €0.0");
     private final Label totalPriceLabel = new Label("Price: €0.0");
 
+    // Prevents that updating the strategy box from code counts as a user choice.
     private boolean updatingStrategy = false;
 
 
+    // Builds the layout and connects the event handlers.
     public TravelView() {
         setPadding(new Insets(12));
         Label title = new Label("Trips");
         VBox left = new VBox(8,title,tripList);
         left.setPadding(new Insets(8));
         setLeft(left);
+
+        // ---- Trip list (left side) ----
+        // Each trip is shown as: title - destination (start date - end date).
         tripList.setCellFactory(param -> new ListCell<Trip>() {
             @Override
             protected void updateItem(Trip t, boolean empty) {
@@ -103,6 +112,9 @@ public class TravelView extends BorderPane implements RenderPort {
                 setText(t.getTitle() + " - " + t.getDestination() + " (" + t.getStartDate() + " tot " + t.getEndDate() + ")");
             }
         });
+
+        // Selecting a trip notifies the View, fills the trip form and moves the day overview
+        // to a date within the trip. Without a selection the form is cleared.
         tripList.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (logic != null) {
                 logic.onTripSelected(newValue);
@@ -121,6 +133,9 @@ public class TravelView extends BorderPane implements RenderPort {
             }
         });
 
+        // ---- Travellers tab ----
+        // Both lists show a traveller as name (nationality). Selecting a traveller in the list
+        // of all travellers fills the form; without a selection the form is cleared.
         travellerList.setCellFactory(param -> new ListCell<Traveller>(){
             @Override
             protected void updateItem(Traveller t, boolean empty) {
@@ -154,6 +169,10 @@ public class TravelView extends BorderPane implements RenderPort {
                 clearTravellerInputs();
             }
         });
+
+        // ---- Itinerary tab ----
+        // Each item is shown with date and time, title, type, price and extras. Selecting an item
+        // updates the available extras and fills the form; without a selection it is cleared.
         itemList.setCellFactory(param -> new ListCell<ItineraryItem>(){
             @Override
             protected void updateItem(ItineraryItem i, boolean empty) {
@@ -178,11 +197,15 @@ public class TravelView extends BorderPane implements RenderPort {
                 itemTypeBox.setValue(newValue.getType());
                 itemLocationField.setText(newValue.getLocation());
                 itemDescriptionField.setText(newValue.getDescription());
+                // The price field shows the base price, without extras.
                 itemPriceField.setText(String.valueOf(newValue.getBaseItem().getPrice()));
             } else {
                 clearItemInputs();
             }
         });
+
+        // ---- Day Overview tab ----
+        // Same layout as the itinerary list, but only the time is shown because the day is known.
         dayList.setCellFactory(param -> new ListCell<ItineraryItem>(){
             @Override
             protected void updateItem(ItineraryItem i, boolean empty) {
@@ -196,6 +219,7 @@ public class TravelView extends BorderPane implements RenderPort {
             }
         });
 
+        // One tab per part of the application.
         Tab tripTab = new Tab("Trip");
         tripTab.setClosable(false);
         tripTab.setContent(buildTripTab());
@@ -215,6 +239,7 @@ public class TravelView extends BorderPane implements RenderPort {
         tabs.getTabs().addAll(tripTab,travellerTab,itineraryTab,dayTab);
         setCenter(tabs);
 
+        // Every button forwards its action to the View.
         addTripButton.setOnAction(event -> {
             if (logic != null) {
                 logic.onAddTrip(titleField.getText(), destinationField.getText(),startPicker.getValue(),endPicker.getValue(),descriptionField.getText());
@@ -339,6 +364,7 @@ public class TravelView extends BorderPane implements RenderPort {
                 clearItemInputs();
             }
         });
+        // Only dates within the selected trip can be picked.
         restrictToSelectedTrip(dayPicker);
         restrictToSelectedTrip(itemDatePicker);
 
@@ -357,6 +383,7 @@ public class TravelView extends BorderPane implements RenderPort {
         editTripButton.setDisable(true);
     }
 
+    // Tab to create, edit and delete trips and to create a standard holiday.
     private Node buildTripTab(){
         VBox vbox = new VBox(12);
         vbox.setPadding(new Insets(12));
@@ -382,6 +409,7 @@ public class TravelView extends BorderPane implements RenderPort {
         return vbox;
     }
 
+    // Tab to manage travellers and assign them to the selected trip.
     private Node buildTravellerTab(){
         travellerNameField.setPromptText("Name");
         travellerContactField.setPromptText("Contact info");
@@ -412,6 +440,7 @@ public class TravelView extends BorderPane implements RenderPort {
         return root;
     }
 
+    // Tab to manage the itinerary items and their extras.
     private Node buildItemTab(){
         itemTitleField.setPromptText("Title");
         itemTimeField.setPromptText("Time (14:30)");
@@ -453,6 +482,7 @@ public class TravelView extends BorderPane implements RenderPort {
         return root;
     }
 
+    // Tab that shows the items and the total price of one day.
     private Node buildDayTab(){
         dayPicker.setPromptText("Pick a day");
         HBox dayNav = new HBox(8, prevDayButton,dayPicker,nextDayButton);
@@ -461,6 +491,7 @@ public class TravelView extends BorderPane implements RenderPort {
         return root;
     }
 
+    // Disables all days outside the period of the selected trip.
     private void restrictToSelectedTrip(DatePicker picker){
         picker.setEditable(false);
         picker.setDayCellFactory(p -> new DateCell(){
@@ -480,6 +511,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Moves the day overview back or forward, without leaving the trip period.
     private void shiftDay(int days){
         LocalDate current = dayPicker.getValue();
         Trip trip = tripList.getSelectionModel().getSelectedItem();
@@ -494,12 +526,13 @@ public class TravelView extends BorderPane implements RenderPort {
     }
 
 
+    // Connects the View after construction, because View and TravelView need each other.
     public void attachLogic(View logic){
         this.logic = logic;
     }
 
-    // Voert direct uit als we al op de JavaFX-thread zitten, anders pas later.
-    // Zo kan een uitgestelde "clear" nooit de velden leegmaken die net opnieuw zijn ingevuld.
+    // Runs immediately when already on the JavaFX thread, otherwise later.
+    // This way a delayed "clear" can never empty fields that have just been filled again.
     private void runFx(Runnable action){
         if (Platform.isFxApplicationThread()){
             action.run();
@@ -508,6 +541,7 @@ public class TravelView extends BorderPane implements RenderPort {
         }
     }
 
+    // RenderPort implementation. Platform.runLater() runs UI updates on the JavaFX thread.
     @Override
     public void showTrips(List<Trip> trips) {
         Platform.runLater(()-> {
@@ -519,6 +553,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Shows all travellers and keeps the current selection if it still exists.
     @Override
     public void showTravellers(List<Traveller> travellers) {
         Platform.runLater(() ->{
@@ -530,6 +565,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Shows the travellers of the selected trip.
     @Override
     public void showTripTravellers(List<Traveller> travellers) {
         Platform.runLater(() -> {
@@ -537,6 +573,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Shows the itinerary items and keeps the current selection if it still exists.
     @Override
     public void showItems(List<ItineraryItem> items) {
         Platform.runLater(() ->{
@@ -548,6 +585,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Fills the box with extras that can be added; the button is disabled if there are none.
     @Override
     public void showAvailableExtras(List<String> extras) {
         Platform.runLater(() ->{
@@ -556,6 +594,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Fills the box with extras of the item; the button is disabled if there are none.
     @Override
     public void showItemExtras(List<String> extras) {
         Platform.runLater(() ->{
@@ -564,6 +603,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Shows the items of one day and calculates the total price of that day.
     @Override
     public void showDayOverview(LocalDate date, List<ItineraryItem> items) {
         Platform.runLater(()->{
@@ -573,6 +613,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Shows the active strategy; the flag stops this from being handled as a user choice.
     @Override
     public void showPricingStrategy(String name){
         Platform.runLater(()->{
@@ -582,11 +623,13 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Shows the total price of the trip with two decimals.
     @Override
     public void showTotalPrice(double price) {
         Platform.runLater(() -> totalPriceLabel.setText("Price: €" + String.format("%.2f", price)));
     }
 
+    // Fills the box with the available standard holidays.
     @Override
     public void showStandardHoliday(List<String> names) {
         Platform.runLater(()->{
@@ -594,6 +637,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Empties the trip form.
     @Override
     public void clearInputs() {
         runFx(() -> {
@@ -605,6 +649,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Empties the traveller form.
     @Override
     public void clearTravellerInputs(){
         runFx(()->{
@@ -616,6 +661,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Empties the itinerary item form.
     @Override
     public void clearItemInputs(){
         runFx(()->{
@@ -629,6 +675,7 @@ public class TravelView extends BorderPane implements RenderPort {
         });
     }
 
+    // Delete and Edit are only enabled when a trip is selected.
     @Override
     public void setActionsEnabled(boolean hasSelection) {
         Platform.runLater(()->{
@@ -638,6 +685,7 @@ public class TravelView extends BorderPane implements RenderPort {
 
     }
 
+    // Shows the error message in a pop-up window.
     @Override
     public void showError(String message) {
         Platform.runLater(() -> {

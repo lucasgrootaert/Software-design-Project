@@ -1,4 +1,4 @@
-package be.uantwerpen.sd.project;
+package be.uantwerpen.sd.project.unitTests;
 
 import be.uantwerpen.sd.project.model.Traveller;
 import be.uantwerpen.sd.project.model.Trip;
@@ -16,35 +16,35 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /*
- * Testklasse ==> Trip.
+ * Test class ==> Trip.
 
- * Trip is het centrale model-object van de applicatie
- * - reisgegevens(titel, bestemming, periode, prijs)
- * - de lijst van travellers en itinerary-items
- * - implementeert Observer-patroon
+ * Trip is the central model object of the application
+ * - trip details (title, destination, period, price)
+ * - the list of travellers and itinerary items
+ * - implements the Observer pattern
  *
- * zeker zijn dat:
- *   1) de defensieve kopieën van lijsten (getTravellers/getItems/getObservers) werken,
- *      zodat niemand van buitenaf de interne state van Trip kan corrumperen;
+ * make sure that:
+ *   1) the defensive copies of lists (getTravellers/getItems/getObservers) work,
+ *      so nobody can corrupt the internal state of Trip from outside;
  *
- *   2) de observers effectief verwittigd worden bij elke wijziging (addItem, removeItem,
+ *   2) the observers are actually notified on every change (addItem, removeItem,
  *      addTraveller, removeTraveller, setTravellers, setItems, setObservers);
  *
- *   3) de business-logica zoals getItemsForDay (filteren + sorteren per dag) en
- *      replaceItem (met foutafhandeling) correct werkt.
+ *   3) business logic such as getItemsForDay (filter + sort per day) and
+ *      replaceItem (with error handling) works correctly.
 
  */
 public class TripUTest {
     private Trip trip;
 
-    @BeforeEach // draait voor elke test opnieuw
+    @BeforeEach // runs again before every test
     public void setUp() {
         trip = new Trip();
         trip.setStartDate(LocalDate.of(2027, 5, 1));
         trip.setEndDate(LocalDate.of(2027, 5, 7));
     }
 
-    // Kleine helper
+    // Small helper
     private ItineraryItem createItem(LocalDateTime dateTime) {
         ItineraryItem item = mock(ItineraryItem.class);
         when(item.getDateTime()).thenReturn(dateTime);
@@ -86,7 +86,7 @@ public class TripUTest {
         trip.setTravellers(originaleLijst);
         originaleLijst.add(mock(Traveller.class));
 
-        // De trip mag niet beïnvloed zijn door de latere wijziging aan originaleLijst.
+        // The trip must not be affected by the later change to originaleLijst.
         assertEquals(1, trip.getTravellers().size());
     }
     @Test
@@ -102,7 +102,7 @@ public class TripUTest {
         List<TripObserver> observers = new ArrayList<>();
         TripObserver observer = mock(TripObserver.class);
         observers.add(observer);
-        trip.setObservers(observers);//verwittigd alle observers
+        trip.setObservers(observers);// notifies all observers
 
         verify(observer, times(1)).update(trip);
         assertTrue(trip.getObservers().contains(observer));
@@ -149,14 +149,14 @@ public class TripUTest {
     }
     @Test
     void getItemsForDay_Test() {
-        // WAAROM: deze methode wordt gebruikt voor het "dagoverzicht" in de UI. Ze moet
-        // zowel filteren (enkel items van de gevraagde dag) als sorteren (chronologisch),
-        // ongeacht in welke volgorde de items werden toegevoegd.
+        // WHY: this method is used for the "day overview" in the UI. It must
+        // both filter (only items of the requested day) and sort (chronologically),
+        // regardless of the order in which the items were added.
         ItineraryItem namiddagItem = createItem(LocalDateTime.of(2027, 5, 2, 14, 0));
         ItineraryItem ochtendItem = createItem( LocalDateTime.of(2027, 5, 2, 9, 0));
         ItineraryItem andereDagItem = createItem( LocalDateTime.of(2027, 5, 3, 9, 0));
 
-        // Bewust in "verkeerde" volgorde toevoegen om de sortering  te testen.
+        // Deliberately added in the "wrong" order to test the sorting.
         trip.addItem(namiddagItem);
         trip.addItem(ochtendItem);
         trip.addItem(andereDagItem);
@@ -209,7 +209,7 @@ public class TripUTest {
     void getTravellers_IsNotChangeable_TEst() {
         trip.addTraveller(mock(Traveller.class));
 
-        List<Traveller> travellers = trip.getTravellers(); // we get a copy off --> not changeable !
+        List<Traveller> travellers = trip.getTravellers(); // we get a copy --> not changeable!
         assertThrows(UnsupportedOperationException.class,
                 () -> travellers.add(mock(Traveller.class)));
     }
@@ -221,11 +221,11 @@ public class TripUTest {
     // OBSERVER
     @Test
     void addObserver_ImmediateUpdate_Test() {
-        // We gebruiken hier een Mockito mock enkel geïnteresseerd zijn in HOE VAAK en WAARMEE update() aangeroepen
-        // wordt, niet in een echte implementatie van TripObserver
+        // We use a Mockito mock here because we are only interested in HOW OFTEN and WITH WHAT update() is called,
+        // not in a real implementation of TripObserver
         TripObserver observer = mock(TripObserver.class);
 
-        trip.addObserver(observer); // verwittigd enkel nieuwe observer
+        trip.addObserver(observer); // notifies only the new observer
 
         verify(observer, times(1)).update(trip);
         assertTrue(trip.getObservers().contains(observer));
@@ -242,9 +242,9 @@ public class TripUTest {
     }
     @Test
     void ChangesInTrip_NotifyAllObservers_Test() {
-        //  dit is de kern van het Observer-patroon in Trip
+        // this is the core of the Observer pattern in Trip
         TripObserver observer = mock(TripObserver.class);
-        trip.addObserver(observer); // telt al als 1de oproep
+        trip.addObserver(observer); // already counts as the 1st call
 
         trip.addItem(createItem(LocalDateTime.of(2027, 5, 2, 10, 0)));
         trip.setItems(trip.getItems());
@@ -255,7 +255,7 @@ public class TripUTest {
         trip.removeTraveller(trip.getTravellers().get(0));
         trip.setTravellers(trip.getTravellers());
 
-        // 1 (addObserver) + 7 changes = 8keer verwittigd
+        // 1 (addObserver) + 7 changes = notified 8 times
         verify(observer, times(8)).update(trip);
     }
 }

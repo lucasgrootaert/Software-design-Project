@@ -26,12 +26,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+// Controller (MVC): validates user input and applies changes to the model
+// and the repository. It keeps one PriceCalculator per trip.
 public class TravelController {
 
     private TripRepository repository;
     private HolidayDirector director;
     private final Map<Trip,PriceCalculator> calculators = new HashMap<>();
 
+    // Gets the repository Singleton and creates the director for holiday packages.
     public TravelController() {
         this.repository = TripRepository.getInstance();
         this.director = new HolidayDirector();
@@ -40,7 +43,7 @@ public class TravelController {
     // ---------- Trips ----------
 
 
-    // de gebruiker zal zelf alles in bij deze methode (via een formulier)
+    // Creates a trip from the data the user entered in the form.
     public Trip createTrip(String title, String destination, LocalDate startDate, LocalDate endDate, String description) {
         validateTrip(title, startDate, endDate);
         Trip trip = new Trip();
@@ -53,10 +56,12 @@ public class TravelController {
         return trip;
     }
 
+    // Returns all trips.
     public List<Trip> getTrips() {
         return repository.getTrips();
     }
 
+    // Updates a trip; refused if existing items would fall outside the new dates.
     public void editTrip(Trip trip, String title, String destination, LocalDate startDate, LocalDate endDate, String description) {
         validateTrip(title, startDate, endDate);
         for (ItineraryItem item : trip.getItems()){
@@ -73,6 +78,7 @@ public class TravelController {
         repository.fire(TravelEventType.TRIP_UPDATED);
     }
 
+    // Checks the title and dates of a trip.
     private void validateTrip(String title, LocalDate startDate, LocalDate endDate){
         if (title == null || title.isBlank()){
             throw new IllegalArgumentException("Invalid trip title");
@@ -88,34 +94,35 @@ public class TravelController {
         }
     }
 
+    // Deletes a trip together with its price calculator.
     public void deleteTrip(Trip trip) {
         calculators.remove(trip);
         repository.removeTrip(trip);
     }
 
-    private void registerTrip(Trip trip, PricingStrategy pricingStrategy) {// hulpfunctie
+    // Helper: attaches a price calculator as observer and stores the trip.
+    private void registerTrip(Trip trip, PricingStrategy pricingStrategy) {
         PriceCalculator calculator = new PriceCalculator(pricingStrategy);
         calculators.put(trip, calculator);
         trip.addObserver(calculator);
         repository.addTrip(trip);
     }
 
-    // hier kiest de gebruiker gwn een kant en klaar pakket
+    // Creates a ready-made holiday package with the given builder.
     public Trip createStandardHoliday(TripBuilder builder) {
         Trip trip = director.construct(builder);
         registerTrip(trip,new SumStrategy());
         return trip;
     }
 
-    // Overload voor de View: de View mag de concrete TripBuilder-klassen niet kennen
-    // (anders zou de view rechtstreeks met het model/de builders praten, wat niet mag
-    // volgens MVC). De View geeft enkel de naam van het pakket door; de controller kent
-    // de mapping naar de concrete builder.
+    // Overload for the View, which may not know the concrete TripBuilder classes (MVC).
+    // The View only passes the name of the package; the controller maps it to a builder.
     public Trip createStandardHoliday(String holidayType) {
         TripBuilder builder = resolveBuilder(holidayType);
         return createStandardHoliday(builder);
     }
 
+    // Maps the name of a package to its builder.
     private TripBuilder resolveBuilder(String holidayType) {
         if (holidayType == null) {
             throw new IllegalArgumentException("Invalid holiday type");
@@ -128,6 +135,7 @@ public class TravelController {
         };
     }
 
+    // Switches the pricing strategy of a trip and recalculates the price immediately.
     public void changePricingStrategy(Trip trip,PricingStrategy pricingStrategy) {
         if (calculators.get(trip) == null){
             throw new IllegalArgumentException("Trip is not registered");
@@ -138,12 +146,13 @@ public class TravelController {
         repository.fire(TravelEventType.TRIP_UPDATED);
     }
 
-    // Zelfde reden als hierboven: de View mag SumStrategy/PerPersonStrategy niet
-    // rechtstreeks aanmaken. Ze geeft enkel de naam van de strategie door.
+    // Same reason as above: the View may not create SumStrategy/PerPersonStrategy itself,
+    // it only passes the name of the strategy.
     public void changePricingStrategy(Trip trip, String strategyName) {
         changePricingStrategy(trip, resolveStrategy(strategyName));
     }
 
+    // Maps the name of a strategy to a PricingStrategy object.
     private PricingStrategy resolveStrategy(String strategyName) {
         if (strategyName == null) {
             throw new IllegalArgumentException("Invalid pricing strategy");
@@ -157,6 +166,7 @@ public class TravelController {
 
     // ---------- Travellers ----------
 
+    // Validates the input, creates a traveller and stores it.
     public Traveller createTraveller(String name, String contactInfo, int age, String nationality, String passportNumber) {
         validateTraveller(name, age, nationality, passportNumber);
         Traveller traveller = new Traveller(name,contactInfo,age,nationality,passportNumber);
@@ -164,10 +174,12 @@ public class TravelController {
         return traveller;
     }
 
+    // Returns all travellers.
     public List<Traveller> getTravellers() {
         return repository.getTravellers();
     }
 
+    // Validates the input and updates the traveller.
     public void editTraveller(Traveller traveller, String name, String contactInfo, int age, String nationality, String passportNumber) {
         validateTraveller(name, age, nationality, passportNumber);
         traveller.setName(name);
@@ -178,6 +190,7 @@ public class TravelController {
         repository.fire(TravelEventType.TRAVELLER_UPDATED);
     }
 
+    // Checks the name, age, nationality and passport number.
     private void validateTraveller(String name, int age, String nationality, String passportNumber){
         if (name == null || name.isBlank()){
             throw new IllegalArgumentException("Invalid traveller's name");
@@ -193,13 +206,15 @@ public class TravelController {
         }
     }
 
-    public void deleteTraveller(Traveller traveller) { // traveller uit ons systeem verwijderen
+    // Removes a traveller from all trips and from the system.
+    public void deleteTraveller(Traveller traveller) {
         for(Trip trip:repository.getTrips()) {
-            trip.removeTraveller(traveller); // uit alle trips halen
+            trip.removeTraveller(traveller);
         }
-        repository.removeTraveller(traveller);// uit onze repository
+        repository.removeTraveller(traveller);
     }
 
+    // Adds a registered traveller to a trip; does nothing if already assigned.
     public void assignTraveller(Trip trip, Traveller traveller) {
         if (!repository.getTravellers().contains(traveller)){
             throw new IllegalArgumentException("Traveller is not registered");
@@ -211,13 +226,15 @@ public class TravelController {
         repository.fire(TravelEventType.TRIP_UPDATED);
     }
 
-    public void removeTraveller(Trip trip, Traveller traveller) { // traveller uit 1 reis halen
+    // Removes a traveller from one trip only.
+    public void removeTraveller(Trip trip, Traveller traveller) {
        trip.removeTraveller(traveller);
        repository.fire(TravelEventType.TRIP_UPDATED);
     }
 
     // ---------- Itinerary ----------
 
+    // Validates the input and adds a new item to the trip.
     public void addItem(Trip trip, String title, LocalDateTime dateTime, ItemType type, String location, String description, double price) {
         validateItem(trip, title, dateTime, type, location, description, price);
         BasicItem item = new BasicItem(title, dateTime, type, location, description, price);
@@ -225,6 +242,7 @@ public class TravelController {
         repository.fire(TravelEventType.ITEM_CHANGED);
     }
 
+    // Decorates an item with an extra, if that extra is available for it.
     public void addExtra(Trip trip, ItineraryItem item, String extra) {
         if (!trip.getItems().contains(item)) {
             throw new IllegalArgumentException("Item does not belong to this trip");
@@ -237,6 +255,7 @@ public class TravelController {
         repository.fire(TravelEventType.ITEM_CHANGED);
     }
 
+    // Rebuilds an item with new data and keeps the extras that are still allowed.
     public void editItem(Trip trip, ItineraryItem item, String title, LocalDateTime dateTime, ItemType type, String location, String description, double price) {
         if (!trip.getItems().contains(item)){
             throw new IllegalArgumentException("Item does not belong to this trip");
@@ -252,6 +271,7 @@ public class TravelController {
         repository.fire(TravelEventType.ITEM_CHANGED);
     }
 
+    // Checks the data of an item, including that its date is within the trip.
     private void validateItem(Trip trip, String title, LocalDateTime dateTime, ItemType type, String location, String description, double price) {
         if (title == null || title.isBlank()){
             throw new IllegalArgumentException("Invalid item title");
@@ -260,7 +280,7 @@ public class TravelController {
             throw new IllegalArgumentException("Invalid item date");
         }
         if (dateTime.toLocalDate().isBefore(trip.getStartDate()) || dateTime.toLocalDate().isAfter(trip.getEndDate())) {
-            throw new IllegalArgumentException("Item date must be within the trip dates");//controle datum
+            throw new IllegalArgumentException("Item date must be within the trip dates");
         }
         if (type == null){
             throw new IllegalArgumentException("Invalid item type");
@@ -270,11 +290,13 @@ public class TravelController {
         }
     }
 
+    // Removes an item from the trip.
     public void removeItem(Trip trip, ItineraryItem item) {
         trip.removeItem(item);
         repository.fire(TravelEventType.ITEM_CHANGED);
     }
 
+    // Returns the extras that can still be added to the item.
     public List<String> getAvailableExtras(ItineraryItem item) {
         List<String> available = new ArrayList<>();
         if (item == null){
@@ -290,6 +312,7 @@ public class TravelController {
         return available;
     }
 
+    // Wraps the item in the decorator that matches the extra.
     private ItineraryItem createExtra(ItineraryItem item, String extra){
         if (extra.equalsIgnoreCase("breakfast")){
             return new BreakfastExtra(item);
@@ -300,6 +323,7 @@ public class TravelController {
         throw new IllegalArgumentException("Unknown extra: " + extra);
     }
 
+    // Removes one extra by rebuilding the item from its base item with the other extras.
     public void removeExtra(Trip trip, ItineraryItem item, String extra){
         if (!trip.getItems().contains(item)){
             throw new IllegalArgumentException("Item does not belong to this trip");
@@ -317,6 +341,7 @@ public class TravelController {
         repository.fire(TravelEventType.ITEM_CHANGED);
     }
 
+    // Returns the name of the pricing strategy of a trip.
     public String getPricingStrategyName(Trip trip){
         PriceCalculator calculator = calculators.get(trip);
         if (calculator == null){

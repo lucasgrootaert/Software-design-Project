@@ -1,0 +1,65 @@
+package be.uantwerpen.sd.project.unitTests;
+
+import be.uantwerpen.sd.project.model.Traveller;
+import be.uantwerpen.sd.project.model.Trip;
+import be.uantwerpen.sd.project.model.itinerary.ItineraryItem;
+import be.uantwerpen.sd.project.model.pricing.PerPersonStrategy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/*
+ * Unit tests for PerPersonStrategy: the total item price is divided by the
+ * number of travellers. Items and travellers are Mockito mocks.
+ */
+public class PerPersonStrategyUTest {
+    private PerPersonStrategy strategy;
+    private Trip trip;
+
+    @BeforeEach // runs again before every test
+    public void setUp() {
+        strategy = new PerPersonStrategy();
+        trip = new Trip();
+    }
+
+    // The total is split over both travellers.
+    @Test
+    public void calculate_TwoTravellers_DevidesTotal(){
+        ItineraryItem item = mock(ItineraryItem.class);
+        when(item.getPrice()).thenReturn(100.00);
+        trip.addItem(item);
+
+        Traveller traveller1 = mock(Traveller.class);
+        Traveller traveller2 = mock(Traveller.class);
+        trip.addTraveller(traveller1);
+        trip.addTraveller(traveller2);
+
+        double result = strategy.calculate(trip);
+
+        assertEquals(50.00, result, 0.001);
+    }
+
+    // Without travellers the full total is returned (no division by zero).
+    @Test
+    public void calculate_NoTravellers_ReturnsTotal(){
+        ItineraryItem item = mock(ItineraryItem.class);
+        when(item.getPrice()).thenReturn(100.00);
+        trip.addItem(item);
+        double result = strategy.calculate(trip);
+        assertEquals(100.00, result, 0.001);
+    }
+
+    // A trip without items costs nothing, even with a traveller.
+    @Test
+    public void calculate_NoItems_ReturnsZero(){
+        Traveller traveller1 = mock(Traveller.class);
+        trip.addTraveller(traveller1);
+        double result = strategy.calculate(trip);
+        assertEquals(0, result, 0.001);
+    }
+
+
+}
