@@ -60,6 +60,4 @@ public class PerPersonStrategyUTest {
         double result = strategy.calculate(trip);
         assertEquals(0, result, 0.001);
     }
-
-
 }

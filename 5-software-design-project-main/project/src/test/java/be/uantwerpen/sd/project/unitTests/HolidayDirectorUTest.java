@@ -45,5 +45,4 @@ public class HolidayDirectorUTest {
 
         assertSame(expected, result);
     }
-
 }

@@ -155,8 +155,6 @@ public class TravelControllerITest {
     }
 
 
-
-
     // SCENARIO 3: deleting a traveller from the system --> must be removed from every trip!
 
     @Test
@@ -179,11 +177,6 @@ public class TravelControllerITest {
         assertFalse(trip2.getTravellers().contains(anna));
         assertFalse(travelController.getTravellers().contains(anna)); // the general list of travellers
     }
-
-
-
-
-
 
 
     // SCENARIO 4: invalid input must be rejected
@@ -216,11 +209,6 @@ public class TravelControllerITest {
         assertTrue(ongewijzigdItem.getExtras().isEmpty());
         assertEquals(15.0, trip.getTotalPrice());
     }
-
-
-
-
-
 
     // =====================================================================================
     // BONUS: extra edge cases on top of the 4 required scenarios

@@ -51,8 +51,7 @@ public class TripUTest {
         return item;
     }
 
-
-
+    // A new trip starts with empty values and empty lists.
     @Test
     void newTrip_hasEmptyDefaultValues() {
         Trip verseTrip = new Trip();
@@ -64,6 +63,8 @@ public class TripUTest {
         assertTrue(verseTrip.getItems().isEmpty());
         assertTrue(verseTrip.getObservers().isEmpty());
     }
+
+    // The setters store the values that the getters return.
     @Test
     void setterTest() {
         trip.setTitle("Rondreis Japan");
@@ -78,6 +79,8 @@ public class TripUTest {
         assertEquals(LocalDate.of(2027, 5, 1), trip.getStartDate());
         assertEquals(LocalDate.of(2027, 5, 7), trip.getEndDate());
     }
+
+    // Changing the original list afterwards does not affect the travellers of the trip.
     @Test
     void setTravellers_makesCopy_Test() {
         List<Traveller> originaleLijst = new ArrayList<>();
@@ -89,6 +92,8 @@ public class TripUTest {
         // The trip must not be affected by the later change to originaleLijst.
         assertEquals(1, trip.getTravellers().size());
     }
+
+    // Changing the original list afterwards does not affect the items of the trip.
     @Test
     void setItems_makesCopy_Test(){
         List<ItineraryItem> items = new ArrayList<>();
@@ -97,6 +102,8 @@ public class TripUTest {
         items.add(createItem( LocalDateTime.of(2027, 5, 7, 0, 30)));
         assertEquals(1, trip.getItems().size());
     }
+
+    // Observers set as a list are updated immediately.
     @Test
     void setObservers_ImmediateUpdate_Test() {
         List<TripObserver> observers = new ArrayList<>();
@@ -110,6 +117,7 @@ public class TripUTest {
 
 
     // ITEMS TESTS
+    // An added item is part of the trip.
     @Test
     void addItem_Test() {
         ItineraryItem item = createItem(LocalDateTime.of(2027, 5, 2, 10, 0));
@@ -118,6 +126,8 @@ public class TripUTest {
         assertEquals(1, trip.getItems().size());
         assertTrue(trip.getItems().contains(item));
     }
+
+    // A removed item is no longer part of the trip.
     @Test
     void removeItem_Test() {
         ItineraryItem item = createItem(LocalDateTime.of(2027, 5, 2, 10, 0));
@@ -127,6 +137,8 @@ public class TripUTest {
 
         assertTrue(trip.getItems().isEmpty());
     }
+
+    // Replacing swaps the old item for the new one.
     @Test
     void replaceItem_Test() {
         ItineraryItem oudItem = createItem(LocalDateTime.of(2027, 5, 2, 10, 0));
@@ -139,6 +151,8 @@ public class TripUTest {
         assertTrue(trip.getItems().contains(nieuwItem));
         assertFalse(trip.getItems().contains(oudItem));
     }
+
+    // Replacing an item that is not in the trip throws an exception.
     @Test
     void replaceItem_Exception_Test() {
         ItineraryItem nietToegevoegdItem = createItem(LocalDateTime.of(2027, 5, 2, 10, 0));
@@ -147,6 +161,8 @@ public class TripUTest {
         assertThrows(IllegalArgumentException.class,
                 () -> trip.replaceItem(nietToegevoegdItem, nieuwItem));
     }
+
+    // Only the items of the requested day are returned, in chronological order.
     @Test
     void getItemsForDay_Test() {
         // WHY: this method is used for the "day overview" in the UI. It must
@@ -167,6 +183,8 @@ public class TripUTest {
         assertEquals(ochtendItem, itemsVanDag2Mei.get(0));
         assertEquals(namiddagItem, itemsVanDag2Mei.get(1));
     }
+
+    // Days outside the trip period give an empty list.
     @Test
     void getItemsForDay_OutsideTripPeriod_Test() {
         ItineraryItem item = createItem( LocalDateTime.of(2027, 5, 2, 10, 0));
@@ -175,6 +193,8 @@ public class TripUTest {
         assertTrue(trip.getItemsForDay(LocalDate.of(2027, 4, 30)).isEmpty());
         assertTrue(trip.getItemsForDay(LocalDate.of(2027, 5, 8)).isEmpty());
     }
+
+    // The returned item list cannot be modified.
     @Test
     void getItems_IsNotChangeable_Test() {
         trip.addItem(createItem( LocalDateTime.of(2027, 5, 2, 10, 0)));
@@ -185,9 +205,8 @@ public class TripUTest {
     }
 
 
-
-
    // TRAVELLERS
+    // Travellers can be added to and removed from the trip.
     @Test
     void AddAndRemove_Traveller() {
         Traveller anna = mock(Traveller.class);
@@ -205,6 +224,8 @@ public class TripUTest {
         assertFalse(trip.getTravellers().contains(anna));
         assertTrue(trip.getTravellers().contains(bram));
     }
+
+    // The returned traveller list cannot be modified.
     @Test
     void getTravellers_IsNotChangeable_TEst() {
         trip.addTraveller(mock(Traveller.class));
@@ -215,10 +236,8 @@ public class TripUTest {
     }
 
 
-
-
-
     // OBSERVER
+    // A new observer is updated immediately.
     @Test
     void addObserver_ImmediateUpdate_Test() {
         // We use a Mockito mock here because we are only interested in HOW OFTEN and WITH WHAT update() is called,
@@ -230,6 +249,8 @@ public class TripUTest {
         verify(observer, times(1)).update(trip);
         assertTrue(trip.getObservers().contains(observer));
     }
+
+    // The returned observer list cannot be modified.
     @Test
     void getObservers_IsNotChangeable() {
         TripObserver observer1 = mock(TripObserver.class);
@@ -240,6 +261,8 @@ public class TripUTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> observers.add(observer2));
     }
+
+    // Every change to items or travellers notifies the observers.
     @Test
     void ChangesInTrip_NotifyAllObservers_Test() {
         // this is the core of the Observer pattern in Trip
