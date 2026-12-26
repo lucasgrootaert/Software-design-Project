@@ -6,12 +6,14 @@ import be.uantwerpen.sd.project.model.pricing.PricingStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 /*
  * Unit tests for PriceCalculator (Observer pattern): it lets the pricing strategy
  * calculate the price and stores the result in the trip.
+ * Trip is a mock: a mock does not keep real field state, so instead of reading
+ * trip.getTotalPrice() back we verify that calculator.update() called
+ * trip.setTotalPrice(...) with the price the strategy returned.
  */
 public class PriceCalculatorUTest {
     PricingStrategy strategy;
@@ -21,18 +23,18 @@ public class PriceCalculatorUTest {
     @BeforeEach // runs again before every test
     public void setUp() {
         strategy = mock(PricingStrategy.class);
-        trip = new Trip();
+        trip = mock(Trip.class);
         calculator = new PriceCalculator(strategy);
     }
 
-    // An update stores the price calculated by the strategy in the trip.
+    // An update passes the price calculated by the strategy on to the trip.
     @Test
     public void update_StoresCalculatedPrice_Test() {
         when(strategy.calculate(trip)).thenReturn(250.00);
 
         calculator.update(trip);
 
-        assertEquals(250.00, trip.getTotalPrice(), 0.001);
+        verify(trip).setTotalPrice(250.00);
     }
 
     // After switching, only the new strategy is used.
@@ -44,7 +46,7 @@ public class PriceCalculatorUTest {
         calculator.setStrategy(newStrategy);
         calculator.update(trip);
 
-        assertEquals(75.00, trip.getTotalPrice(), 0.001);
+        verify(trip).setTotalPrice(75.00);
         verify(strategy, never()).calculate(trip);
     }
 

@@ -129,7 +129,7 @@ public final class View implements PropertyChangeListener {
         }
         // The View only knows the name of the package (e.g. "Beach"); the controller decides
         // which concrete TripBuilder belongs to it. This way the View does not need to know
-        // the builder classes of the model (no View -> Model coupling).
+        // the builder classes of the model.
         try{
             controller.createStandardHoliday(name);
         } catch (IllegalArgumentException e){

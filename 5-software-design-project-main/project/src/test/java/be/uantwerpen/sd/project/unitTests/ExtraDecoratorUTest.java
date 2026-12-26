@@ -1,28 +1,33 @@
 package be.uantwerpen.sd.project.unitTests;
 
-import be.uantwerpen.sd.project.model.ItemType;
-import be.uantwerpen.sd.project.model.itinerary.BasicItem;
 import be.uantwerpen.sd.project.model.itinerary.BreakfastExtra;
 import be.uantwerpen.sd.project.model.itinerary.InsuranceExtra;
 import be.uantwerpen.sd.project.model.itinerary.ItineraryItem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /*
  * Unit tests for the Decorator pattern: extras add to the price of an itinerary item.
+ * The wrapped item is a Mockito mock: ExtraDecorator only depends on the ItineraryItem
+ * interface (getPrice/getExtras/getBaseItem), so a real BasicItem is not needed here.
  */
 public class ExtraDecoratorUTest {
     ItineraryItem item;
 
     @BeforeEach // runs again before every test
     public void setUp() {
-        item = new BasicItem("Hotel", LocalDateTime.of(2027, 5, 1, 15, 0),ItemType.ACCOMMODATION,"Valencia", "1 night in hotel", 100.00);
+        item = mock(ItineraryItem.class);
+        when(item.getPrice()).thenReturn(100.00);
+        when(item.getExtras()).thenReturn(List.of()); // no extras yet on the wrapped item
+        when(item.getBaseItem()).thenReturn(item); // an undecorated item is its own base item
     }
 
     // Breakfast raises the price by 5 and leaves the wrapped item unchanged.

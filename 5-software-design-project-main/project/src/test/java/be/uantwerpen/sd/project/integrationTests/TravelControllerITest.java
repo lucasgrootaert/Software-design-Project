@@ -210,9 +210,9 @@ public class TravelControllerITest {
         assertEquals(15.0, trip.getTotalPrice());
     }
 
-    // =====================================================================================
-    // BONUS: extra edge cases on top of the 4 required scenarios
-    // =====================================================================================
+    // =================================================================
+    // extra edge cases
+    // =================================================================================
 
     @Test
     void bonus_tripAanmakenMetLegeTitelWordtGeweigerd() {

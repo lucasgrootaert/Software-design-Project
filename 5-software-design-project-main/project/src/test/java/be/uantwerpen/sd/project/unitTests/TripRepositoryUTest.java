@@ -44,9 +44,11 @@ public class TripRepositoryUTest {
     }
 
     // A trip can be added to and removed from the repository.
+    // Trip is a mock here: TripRepository never calls methods on it, it only stores
+    // the reference in a list, so a mock is enough to stand in for a real Trip.
     @Test
     public void addAndRemoveTrips(){
-        Trip trip = new Trip();
+        Trip trip = mock(Trip.class);
         repository.addTrip(trip);
         assertEquals(1, repository.getTrips().size());
         assertTrue(repository.getTrips().contains(trip));
@@ -72,7 +74,7 @@ public class TripRepositoryUTest {
     public void getLists_AreNotChangeable(){
         List<Trip> trips = repository.getTrips();
         assertThrows(UnsupportedOperationException.class, ()->{
-            trips.add(new Trip());
+            trips.add(mock(Trip.class));
         });
         List<Traveller> travellers = repository.getTravellers();
         assertThrows(UnsupportedOperationException.class, ()->{
@@ -85,7 +87,7 @@ public class TripRepositoryUTest {
     public void changes_NotifyListener(){
         PropertyChangeListener listener = mock(PropertyChangeListener.class);
         repository.addPropertyChangeListener(listener);
-        Trip trip = new Trip();
+        Trip trip = mock(Trip.class);
         Traveller traveller = mock(Traveller.class);
 
         repository.addTrip(trip);
@@ -110,7 +112,7 @@ public class TripRepositoryUTest {
         repository.addPropertyChangeListener(listener);
 
         assertTrue(repository.getTrips().isEmpty());
-        repository.removeTrip(new Trip());
+        repository.removeTrip(mock(Trip.class));
 
         verify(listener, times(1)).propertyChange(any(PropertyChangeEvent.class));
         repository.removePropertyChangeListener(listener);
@@ -122,7 +124,7 @@ public class TripRepositoryUTest {
         PropertyChangeListener listener = mock(PropertyChangeListener.class);
         repository.addPropertyChangeListener(listener);
         repository.removePropertyChangeListener(listener);
-        repository.addTrip(new Trip());
+        repository.addTrip(mock(Trip.class));
 
         assertFalse(repository.getTrips().isEmpty());
         verify(listener, never()).propertyChange(any(PropertyChangeEvent.class));

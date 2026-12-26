@@ -3,7 +3,6 @@ package be.uantwerpen.sd.project.unitTests;
 import be.uantwerpen.sd.project.model.ItemType;
 import be.uantwerpen.sd.project.model.Trip;
 import be.uantwerpen.sd.project.model.builder.BeachVacationBuilder;
-import be.uantwerpen.sd.project.model.builder.HolidayDirector;
 import be.uantwerpen.sd.project.model.itinerary.ItineraryItem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,17 +12,22 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /*
- * Unit tests for BeachVacationBuilder (Builder pattern): the director uses it
- * to assemble a complete beach holiday.
+ * Unit tests for BeachVacationBuilder (Builder pattern) in isolation: we call its
+ * three build steps directly instead of going through HolidayDirector, so this test
+ * does not depend on the director also behaving correctly.
  */
 public class BeachVacationBuilderUTest {
-    Trip trip; // the holiday built by the director
+    Trip trip; // the holiday built by the builder
 
     @BeforeEach // runs again before every test
     public void setUp() {
         BeachVacationBuilder builder = new BeachVacationBuilder();
-        HolidayDirector director = new HolidayDirector();
-        trip = director.construct(builder);
+        // buildDestination() must run first: it sets the trip's start date, which
+        // buildAccommodation()/buildActivities() rely on to place their items.
+        builder.buildDestination();
+        builder.buildAccommodation();
+        builder.buildActivities();
+        trip = builder.build();
     }
 
     // The trip gets the right title and destination and ends 7 days after it starts.

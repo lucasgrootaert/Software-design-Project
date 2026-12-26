@@ -7,13 +7,17 @@ import be.uantwerpen.sd.project.model.pricing.PerPersonStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /*
  * Unit tests for PerPersonStrategy: the total item price is divided by the
- * number of travellers. Items and travellers are Mockito mocks.
+ * number of travellers. Trip, the items and the travellers are Mockito mocks:
+ * PerPersonStrategy only calls trip.getItems() and trip.getTravellers(), so we
+ * stub those two directly instead of building a real Trip.
  */
 public class PerPersonStrategyUTest {
     private PerPersonStrategy strategy;
@@ -22,7 +26,7 @@ public class PerPersonStrategyUTest {
     @BeforeEach // runs again before every test
     public void setUp() {
         strategy = new PerPersonStrategy();
-        trip = new Trip();
+        trip = mock(Trip.class);
     }
 
     // The total is split over both travellers.
@@ -30,12 +34,11 @@ public class PerPersonStrategyUTest {
     public void calculate_TwoTravellers_DevidesTotal(){
         ItineraryItem item = mock(ItineraryItem.class);
         when(item.getPrice()).thenReturn(100.00);
-        trip.addItem(item);
+        when(trip.getItems()).thenReturn(List.of(item));
 
         Traveller traveller1 = mock(Traveller.class);
         Traveller traveller2 = mock(Traveller.class);
-        trip.addTraveller(traveller1);
-        trip.addTraveller(traveller2);
+        when(trip.getTravellers()).thenReturn(List.of(traveller1, traveller2));
 
         double result = strategy.calculate(trip);
 
@@ -47,7 +50,9 @@ public class PerPersonStrategyUTest {
     public void calculate_NoTravellers_ReturnsTotal(){
         ItineraryItem item = mock(ItineraryItem.class);
         when(item.getPrice()).thenReturn(100.00);
-        trip.addItem(item);
+        when(trip.getItems()).thenReturn(List.of(item));
+        when(trip.getTravellers()).thenReturn(List.of());
+
         double result = strategy.calculate(trip);
         assertEquals(100.00, result, 0.001);
     }
@@ -55,8 +60,9 @@ public class PerPersonStrategyUTest {
     // A trip without items costs nothing, even with a traveller.
     @Test
     public void calculate_NoItems_ReturnsZero(){
-        Traveller traveller1 = mock(Traveller.class);
-        trip.addTraveller(traveller1);
+        when(trip.getItems()).thenReturn(List.of());
+        when(trip.getTravellers()).thenReturn(List.of(mock(Traveller.class)));
+
         double result = strategy.calculate(trip);
         assertEquals(0, result, 0.001);
     }
